@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" vocab="https://schema.org/" typeof="TechArticle" class="article">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="/text-readability/readmode.css" />
+<title>Falsehoods Programmers Believe About ActivityPub</title>
+<meta name="author" content="Charles Iliya Krempeaux" />
+<meta name="category" content="activitypub" />
+<meta name="category" content="activitystreams" />
+<meta name="category" content="falsehoods" />
+<meta name="category" content="falsehoods programmers believe" />
+<meta name="category" content="fediverse" />
+<meta name="category" content="json-ld" />
+<meta name="category" content="open social web" />
+<meta name="category" content="social web" />
+<meta name="category" content="webfinger" />
+</head>
+<body>
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+	<ol>
+		<li><a href="/">Home</a></li>
+		<li><a href="../">ActivityPub</a></li>
+		<li><a href="./" aria-current="page">Falsehoods Programmers Believe</a></li>
+	</ol>
+</nav>
+
+<main>
+<article>
+	<header>
+		<hgroup>
+			<h1 property="headline">Falsehoods Programmers Believe About <strong>ActivityPub</strong></h1>
+			<p>
+				assumptions about actors, handles, collections, and signatures that will break your code
+			</p>
+		</hgroup>
+		<p>
+			by <a href="https://reiver.link/">Charles Iliya Krempeaux</a>
+		</p>
+	</header>
+	<p>
+		In the year 2010, Patrick McKenzie wrote and published the article <a target="_blank" href="https://www.kalzumeus.com/2010/06/17/falsehoods-programmers-believe-about-names/">“Falsehoods Programmers Believe About Names”</a>
+		—
+		a list of reasonable-sounding assumptions about people's names that not only <em>were not true</em>, but also (if assumed) would <em>create bugs</em> and even <em>break software</em>.
+		That article started a whole genre of <em>Falsehoods Programmers Believe</em> articles.
+		This article (<em>"Falsehoods Programmers Believe About ActivityPub"</em>) is one of my contributions to that genre.
+	</p>
+	<p>
+		<mark><em>Every</em> numbered statement below is <em>false</em>.
+		Each one is followed by what is actually true — and where to read more.</mark>
+	</p>
+	<p>
+		These are not made up for effect.
+		Each one is backed by the specification, by an erratum, by a <abbr title="Fediverse Enhancement Proposal">FEP</abbr>, or by a live request to real <strong>Fediverse</strong> servers (made in December 2026).
+	</p>
+	<p>
+		A note on sourcing.
+		Where this article says <em>measured</em>, I made the request myself, and the date is given.
+		Where it quotes another developer, it says who said it and where.
+		And where I am relying on somebody else's testing rather than my own, this article says so.
+	</p>
+	<p>
+		One more thing, before the list.
+		<strong>ActivityPub</strong> is not the whole of what a Fediverse server speaks.
+		Much of what follows is true <em>because</em> of that.
+	</p>
+
+	<!-- ============================================================
+	     SECTIONS
+	     Numbering is continuous across sections, via <ol start="N">.
+	     Each item:
+	         <li>
+	             <p><strong>The false statement.</strong></p>
+	             <p>What is actually true.</p>
+	             <p>Evidence — spec quote, erratum, live request, or named source.</p>
+	         </li>
+	     ============================================================ -->
+
+	<section>
+		<h1>General</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>ActivityStreams and ActivityPub</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>The Specification Itself</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1><abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr></h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>Public Addressing</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>Actors and Identity</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>acct-URIs and WebFinger</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>Handles in Every Language</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>Collections</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>Delivery and Federation</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>Security</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>Limits</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>Mastodon, and the Other Implementations</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>The Mastodon API</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1><abbr title="Fediverse Enhancement Proposal">FEP</abbr>s and the Standards Process</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>Compared to ATProto, Bluesky, and the ATmosphere</h1>
+		<ol>
+		</ol>
+	</section>
+
+	<section>
+		<h1>Why These Matter</h1>
+		<!-- The synthesis. Drawn from the items above, not from anybody else's framing. -->
+	</section>
+
+	<section>
+		<h1>Sources</h1>
+		<p>
+			Where a note says <em>via</em>, this article has not tested the behaviour itself.
+			It is relying on another developer's testing, and says whose.
+		</p>
+		<ul>
+			<li>
+				Patrick McKenzie, <a target="_blank" href="https://www.kalzumeus.com/2010/06/17/falsehoods-programmers-believe-about-names/">“Falsehoods Programmers Believe About Names”</a> (June 17th, 2010) — the original
+			</li>
+		</ul>
+	</section>
+
+	<footer>
+		<include src="/open-social-web/author.html"></include>
+		<include src="../license.html"></include>
+	</footer>
+</article>
+</main>
+</body>
+</html>
