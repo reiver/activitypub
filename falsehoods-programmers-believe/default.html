@@ -78,6 +78,138 @@
 	<section>
 		<h1>General</h1>
 		<ol>
+			<li>
+				<p><strong>ActivityPub is <em>the</em> Fediverse protocol.</strong></p>
+				<p>
+					<strong>ActivityPub</strong> is <em>one</em> of the protocols a Fediverse server speaks.
+					A server that speaks <em>only</em> <strong>ActivityPub</strong> cannot join the <strong>Fediverse</strong>.
+				</p>
+				<p>
+					To be reachable, it also needs <strong>WebFinger</strong> (<abbr title="Request For Comments">RFC</abbr> 7033) to turn <code>@user@host</code> into an actor, <strong>HTTP Signatures</strong> to authenticate, and <strong>NodeInfo</strong> to say what it is.
+					None of those 3 are in the <strong>ActivityPub</strong> Recommendation.
+					<strong>ActivityPub</strong> does not so much as reference <strong>WebFinger</strong>.<sup><a id="cite-ap-a" href="#ref-ap">1</a></sup>
+				</p>
+				<p>
+					<strong>Mastodon</strong>'s own <code>FEDERATION.md</code> files <strong>WebFinger</strong> under <q>Required extensions</q> —
+					<q>Mastodon requires that each ActivityPub actor uniquely maps back to an <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> that can be resolved via WebFinger.</q><sup><a id="cite-mastofed-a" href="#ref-mastofed">2</a></sup>
+				</p>
+			</li>
+			<li>
+				<p><strong>So if I implement ActivityPub, I am part of the Fediverse.</strong></p>
+				<p>
+					You are part of the <strong>Fediverse</strong> when the software already there can talk to you.
+					That is a different target, and it moves.
+				</p>
+				<p>
+					In December 2026 I took the 100 largest Fediverse servers by account count and asked each what it was running.
+					<mark>They ran 17 distinct software packages.</mark><sup><a id="cite-m-top100-a" href="#ref-m-top100">3</a></sup>
+					<strong>Mastodon</strong> was 52 of the 100 — the largest share, and not a majority.
+				</p>
+				<p>
+					I.e., there is no single implementation you can target and be done.
+				</p>
+			</li>
+			<li>
+				<p><strong>Saying a piece of software “implements ActivityPub” tells you something.</strong></p>
+				<p>
+					It tells you very little.
+					<strong>ActivityPub</strong> §2 defines 3 conformance classes, and the phrase does not say which one is meant:
+					<em>ActivityPub Conformant Client</em>, <em>ActivityPub Conformant Server</em> (client-to-server), and <em>ActivityPub Conformant Federated Server</em> (server-to-server).<sup><a id="cite-ap-b" href="#ref-ap">1</a></sup>
+				</p>
+				<p>
+					Almost everything you have heard of is the third, and only the third.
+					<strong>Mastodon</strong>'s <code>FEDERATION.md</code> declares <q>ActivityPub (Server-to-Server)</q> and nothing else.<sup><a id="cite-mastofed-b" href="#ref-mastofed">2</a></sup>
+				</p>
+				<p>
+					This is what <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-67ff exists for.
+					It asks each implementation to publish a <code>FEDERATION.md</code><sup><a id="cite-fep67ff-a" href="#ref-fep67ff">4</a></sup> saying what it actually does — which is only necessary because the name of the protocol does not tell you.
+				</p>
+			</li>
+			<li>
+				<p><strong>At least one implementation is fully compliant.</strong></p>
+				<p>
+					Possibly none is.
+					Steve Bate, on <strong>SocialHub</strong> in 2024:
+					<q>I don't know of any pure ActivityPub software that's fully compliant with the spec. If you do, let me know because I'm sincerely curious what that might look like.</q><sup><a id="cite-sh4534-a" href="#ref-sh4534">5</a></sup>
+				</p>
+				<p>
+					Nobody contradicted him in the thread.
+				</p>
+			</li>
+			<li>
+				<p><strong>The 3 conformance classes describe software that exists.</strong></p>
+				<p>
+					Client-to-server — half the specification, specified in full — is essentially unimplemented by the large servers.
+					From a <strong>FediForum</strong> session:
+					<q>Mastodon itself does not implement C2S. Mastodon API therefore is the de facto C2S standard.</q><sup><a id="cite-fediforum-a" href="#ref-fediforum">6</a></sup>
+				</p>
+				<p>
+					So the client <abbr title="Application Programming Interface">API</abbr> that the ecosystem actually uses is one that is not in any specification, defined by one implementation, and copied by the others.
+				</p>
+			</li>
+			<li>
+				<p><strong>ActivityPub is finished. It became a W3C Recommendation in 2018.</strong></p>
+				<p>
+					It is being revised right now.
+					<strong>ActivityPub</strong> 1.1 was published as a <abbr title="World Wide Web Consortium">W3C</abbr> Working Draft on the 18th of December, 2026.<sup><a id="cite-ap11-a" href="#ref-ap11">7</a></sup>
+				</p>
+				<p>
+					And the revision is not cosmetic.
+					The changelog classes <mark>11 corrections as <em>Class 3</em> — conformance-affecting</mark>.<sup><a id="cite-ap11log-a" href="#ref-ap11log">8</a></sup>
+					Among them: the retraction of <code>"id": null</code>, the retraction of the rule that <code>null</code> means <em>delete this field</em>, a fix to §7.5 naming the wrong collection, and a <code>MUST</code> relaxed to <code>SHOULD</code> in delivery.
+				</p>
+				<p>
+					I.e., behaviour that was conformant in 2018 is not conformant now.
+				</p>
+			</li>
+			<li>
+				<p><strong>ActivityPub is push-only. Activities arrive; I never have to fetch.</strong></p>
+				<p>
+					You will fetch constantly.
+				</p>
+				<p>
+					You fetch to resolve an actor you have only an <code>id</code> for.
+					You fetch to verify that an embedded object really is what its wrapper says.
+					You fetch to page a collection.
+					You fetch to check a key before verifying a signature.
+				</p>
+				<p>
+					And because you will fetch, you inherit every problem on the fetching side — including the ones in <a href="#public-addressing">Public Addressing</a> below, where almost half the large <strong>Mastodon</strong> servers will refuse you.
+				</p>
+			</li>
+			<li>
+				<p><strong>ActivityPub requires a server.</strong></p>
+				<p>
+					The <em>reading</em> half does not.
+					An actor document, an outbox, a followers collection — these are <abbr title="JavaScript Object Notation">JSON</abbr> documents served over <abbr title="HyperText Transfer Protocol">HTTP</abbr>.
+					Static files will do.
+				</p>
+				<p>
+					What needs code is the <em>inbox</em>: something has to accept a <code>POST</code>, verify a signature, and act.
+					So the honest statement is narrower than the falsehood — and narrower than most people assume.
+				</p>
+			</li>
+			<li>
+				<p><strong>When I get something wrong, I will find out.</strong></p>
+				<p>
+					You will usually not find out.
+					This is the single most important thing on this page, and it is why the rest of it is so long.
+				</p>
+				<p>
+					<strong>ActivityPub</strong> has no error-reporting channel.
+					A receiving server that dislikes your activity returns a success status and drops it, or returns a status that tells you nothing.
+					There is no <code>Reject</code> for <q>I could not parse this</q>.
+				</p>
+				<p>
+					A real example.
+					For some time <strong>Fedify</strong> emitted <code>as:Public</code> — which is what a correct <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> compactor produces — and <strong>Lemmy</strong> dropped every one of those posts with <code>{"error":"object_is_not_public"}</code>.<sup><a id="cite-lemmy6465-a" href="#ref-lemmy6465">9</a></sup>
+					The posts simply did not appear.
+					It took a bug report to notice.
+				</p>
+				<p>
+					So: assume you are wrong somewhere, and that nothing will tell you.
+				</p>
+			</li>
 		</ol>
 	</section>
 
@@ -100,8 +232,142 @@
 	</section>
 
 	<section>
-		<h1>Public Addressing</h1>
-		<ol>
+		<h1 id="public-addressing">Public Addressing</h1>
+		<!-- provisional numbering; starts after General (19) + ActivityStreams and ActivityPub (11) + The Specification Itself (20) + JSON-LD (31) -->
+		<ol start="82">
+			<li>
+				<p><strong>There are 3 ways to write the public address — <code>https://www.w3.org/ns/activitystreams#Public</code>, <code>as:Public</code>, and <code>Public</code> — and they all mean the same thing.</strong></p>
+				<p>
+					The <strong>ActivityPub</strong> specification says they do.
+					From §5.6:
+					<q>Compacting an ActivityStreams object using the ActivityStreams <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> context might result in <code>https://www.w3.org/ns/activitystreams#Public</code> being represented as simply <code>Public</code> or <code>as:Public</code> which are valid representations of the Public collection.</q><sup><a id="cite-ap-c" href="#ref-ap">1</a></sup>
+				</p>
+				<p>
+					That is not what a <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processor does.
+					I ran all 3 through the normative context (December 2026)<sup><a id="cite-m-jsonld-a" href="#ref-m-jsonld">10</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+"https://www.w3.org/ns/activitystreams#Public"  →  {"@id":"https://www.w3.org/ns/activitystreams#Public"}
+"as:Public"                                     →  {"@id":"https://www.w3.org/ns/activitystreams#Public"}
+"Public"                                        →  {"@id":"Public"}
+					</code></pre>
+				</figure>
+				<p>
+					The bare <code>Public</code> expands to <code>Public</code> — a <em>relative</em> <abbr title="Internationalized Resource Identifier">IRI</abbr> reference, resolved against whatever base the reader happens to have.
+					It is not the public collection at all.
+				</p>
+				<p>
+					The reason is in the context.
+					<code>to</code> and <code>cc</code> are declared <code>"@type": "@id"</code> — an <abbr title="Internationalized Resource Identifier">IRI</abbr> reference — and not <code>"@type": "@vocab"</code>, which is what would make a bare vocabulary term resolve.<sup><a id="cite-ascontext-a" href="#ref-ascontext">11</a></sup>
+					<strong>ActivityPub</strong> 1.1 keeps the sentence anyway.
+				</p>
+			</li>
+			<li>
+				<p><strong>So I will write <code>Public</code>, because the specification says it is valid.</strong></p>
+				<p>
+					5 of 9 implementations accept it.
+					4 reject the activity.
+				</p>
+				<p>
+					This was measured by the <em>funfedi.dev</em> support tables, which sent the same activity to 9 servers and recorded what each did.
+					<code>Public</code> was accepted by Akkoma, Mastodon, Misskey, Mitra and Sharkey — and rejected by <strong>Friendica</strong>, <strong>GoToSocial</strong>, <strong>Hollo</strong> and <strong>Pleroma</strong>.<sup><a id="cite-funfedi-a" href="#ref-funfedi">12</a></sup>
+				</p>
+				<p>
+					(The <em>funfedi.dev</em> domain no longer resolves.
+					I recovered the tables from the Internet Archive in December 2026.)
+				</p>
+			</li>
+			<li>
+				<p><strong>Fine — I will write <code>as:Public</code>, because that is what compaction produces.</strong></p>
+				<p>
+					8 of 9.
+					<strong>Pleroma</strong> rejects it.
+				</p>
+				<p>
+					And this is not a hypothetical.
+					In April 2026 <strong>Fedify</strong><sup><a id="cite-fedify710-a" href="#ref-fedify710">13</a></sup> was emitting <code>as:Public</code> — which is what a correct <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> compactor emits — and <strong>Lemmy</strong> was silently dropping the posts with <code>{"error":"object_is_not_public"}</code>.
+					The Lemmy bug is LemmyNet/lemmy#6465; the fix is #6466<sup><a id="cite-lemmy6466-a" href="#ref-lemmy6466">14</a></sup>, merged 2 days later.
+				</p>
+				<p>
+					<strong>NodeBB</strong> had the same bug, found a year earlier, and only because one implementation sent the compacted form:
+					<q>Helge's is the first implementation encountered that doesn't send the full address.</q><sup><a id="cite-nodebb-a" href="#ref-nodebb">15</a></sup>
+				</p>
+			</li>
+			<li>
+				<p><strong>Then I will emit the full <abbr title="Internationalized Resource Identifier">IRI</abbr>. That is the maximally compatible choice.</strong></p>
+				<p>
+					It is — 9 of 9 accept it.
+					But it is the one form a specification-following implementation <em>cannot</em> produce.
+				</p>
+				<p>
+					<strong>ActivityStreams</strong> §2.1 requires a document to be
+					<q>consistent with what would be produced by the standard <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> 1.0 Processing Algorithms and <abbr title="Application Programming Interface">API</abbr> Compaction Algorithm</q>.<sup><a id="cite-as2core-a" href="#ref-as2core">16</a></sup>
+					Compaction turns the full <abbr title="Internationalized Resource Identifier">IRI</abbr> into <code>as:Public</code>.
+					Every time.
+				</p>
+				<p>
+					The <abbr title="World Wide Web Consortium">W3C</abbr>'s own changelog for <strong>ActivityPub</strong> 1.1 confirms it, changing every example:
+					<q>All uses of the Public collection in examples are changed from the full <abbr title="Uniform Resource Locator">URL</abbr> <code>https://www.w3.org/ns/activitystreams#Public</code> to the prefixed <abbr title="Uniform Resource Locator">URL</abbr> <code>as:Public</code>, as they would be in a properly compacted <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> document.</q><sup><a id="cite-ap11log-b" href="#ref-ap11log">8</a></sup>
+				</p>
+				<p>
+					I.e., the form that always works is the form you are not supposed to send.
+					That is the whole problem in one line.
+					Fedify's fix was to add a function that un-compacts it again before sending.<sup><a id="cite-fedify710-b" href="#ref-fedify710">13</a></sup>
+				</p>
+			</li>
+			<li>
+				<p><strong>Putting the public address in <code>to</code> and putting it in <code>cc</code> mean the same thing.</strong></p>
+				<p>
+					In <strong>ActivityPub</strong>, they do.
+					The specification draws no distinction between them for this purpose.
+				</p>
+				<p>
+					<strong>Mastodon</strong> invented one.
+					A post with the public address in <code>to</code> is <em>public</em>.
+					The same post with it in <code>cc</code> instead is <em>unlisted</em> — it will not appear in public timelines.
+					Nothing in <strong>ActivityPub</strong> tells you that, and nothing in the activity marks it.
+				</p>
+				<p>
+					This is the general shape of the thing.
+					<strong>Mastodon</strong>'s 5 visibility levels — public, unlisted, followers-only, limited, direct — are all <em>derived</em> from which of <code>to</code> and <code>cc</code> the public address is in, and from which recipients also appear in <code>tag</code> as a <code>Mention</code>.
+					See <strong>Mastodon</strong>'s ActivityPub documentation.<sup><a id="cite-mastoap-a" href="#ref-mastoap">17</a></sup>
+				</p>
+			</li>
+			<li>
+				<p><strong>An activity addressed to the public collection gets delivered to the public collection.</strong></p>
+				<p>
+					It does not.
+					From §5.6:
+					<q>Implementations MUST NOT deliver to the "public" special collection; it is not capable of receiving actual activities.</q><sup><a id="cite-ap-d" href="#ref-ap">1</a></sup>
+				</p>
+				<p>
+					It is an addressing value, not a destination.
+					Delivery still happens to the inboxes you addressed — and, optionally, to <code>sharedInbox</code> endpoints.
+				</p>
+			</li>
+			<li>
+				<p><strong>Addressed to the public collection means anyone can fetch it.</strong></p>
+				<p>
+					§5.6 says
+					<q>Activities addressed to this special URI shall be accessible to all users, without authentication.</q><sup><a id="cite-ap-e" href="#ref-ap">1</a></sup>
+				</p>
+				<p>
+					Much of the network does not do this.
+					In December 2026 I took the 100 largest Fediverse servers by account count, and tried to fetch an actor from each of the 52 running <strong>Mastodon</strong>, unauthenticated, with <code>Accept: application/activity+json</code>.
+					<mark>24 of the 52 — 46% — returned <code>401</code>.</mark><sup><a id="cite-m-authfetch-a" href="#ref-m-authfetch">18</a></sup>
+				</p>
+				<p>
+					That is <em>authorized fetch</em>, also called <em>secure mode</em>.
+					It appears in no specification.
+					<strong>GoToSocial</strong> goes further and requires a signature on every server-to-server <code>GET</code> and <code>POST</code>, with no option to turn it off.<sup><a id="cite-gtsfed-a" href="#ref-gtsfed">19</a></sup>
+				</p>
+				<p>
+					And it is not only actors.
+					I picked one public thread on a public forum, took the 13 posts its <code>OrderedCollection</code> listed, and fetched each one anonymously.
+					<mark>8 of the 13 were unreadable</mark><sup><a id="cite-m-thread-a" href="#ref-m-thread">20</a></sup> — 7 returned <code>401</code>, and 1 returned <code>404</code> because the post had been deleted while the collection still listed it.
+				</p>
+			</li>
 		</ol>
 	</section>
 
@@ -192,6 +458,76 @@
 	<section>
 		<h1>Why These Matter</h1>
 		<!-- The synthesis. Drawn from the items above, not from anybody else's framing. -->
+	</section>
+
+	<section>
+		<h1>References</h1>
+		<p>
+			Where a note says <em>measured</em>, I made the request myself, and it says when.
+			Where a note says <em>via</em>, this article has not tested the behaviour itself — it is relying on another developer's testing, and says whose.
+		</p>
+		<ol>
+			<li id="ref-ap">W3C. <cite><a target="_blank" href="https://www.w3.org/TR/activitypub/">ActivityPub</a></cite>. W3C Recommendation, 23 January 2018.
+				<a href="#cite-ap-a">&#8617;</a> <a href="#cite-ap-b">&#8617;</a> <a href="#cite-ap-c">&#8617;</a> <a href="#cite-ap-d">&#8617;</a> <a href="#cite-ap-e">&#8617;</a>
+			</li>
+			<li id="ref-mastofed">Mastodon. <cite><a target="_blank" href="https://github.com/mastodon/mastodon/blob/main/FEDERATION.md">FEDERATION.md</a></cite>.
+				<a href="#cite-mastofed-a">&#8617;</a> <a href="#cite-mastofed-b">&#8617;</a>
+			</li>
+			<li id="ref-m-top100"><em>Measured.</em> The 100 largest Fediverse servers by account count, December 2026; software identified from each server's NodeInfo.
+				<a href="#cite-m-top100-a">&#8617;</a>
+			</li>
+			<li id="ref-fep67ff">a. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/67ff/fep-67ff.md">FEP-67ff: FEDERATION.md</a></cite>. Fediverse Enhancement Proposal.
+				<a href="#cite-fep67ff-a">&#8617;</a>
+			</li>
+			<li id="ref-sh4534">Steve Bate, in <cite><a target="_blank" href="https://socialhub.activitypub.rocks/t/4534">Next steps for ActivityPub standardisation</a></cite>, post #66. SocialHub, 2024.
+				<a href="#cite-sh4534-a">&#8617;</a>
+			</li>
+			<li id="ref-fediforum">FediForum session notes. <cite>ActivityPub C2S</cite>.
+				<a href="#cite-fediforum-a">&#8617;</a>
+			</li>
+			<li id="ref-ap11">W3C. <cite><a target="_blank" href="https://www.w3.org/TR/activitypub-1.1/">ActivityPub 1.1</a></cite>. W3C Working Draft, 18 December 2026.
+				<a href="#cite-ap11-a">&#8617;</a>
+			</li>
+			<li id="ref-ap11log">W3C Social Web Working Group. <cite>ActivityPub 1.1 — Changes since the 2018 Recommendation</cite>. In the First Public Working Draft, 18 December 2026.
+				<a href="#cite-ap11log-a">&#8617;</a> <a href="#cite-ap11log-b">&#8617;</a>
+			</li>
+			<li id="ref-lemmy6465">Lemmy. <cite><a target="_blank" href="https://github.com/LemmyNet/lemmy/issues/6465">Posts addressed with <code>as:Public</code> are rejected as <code>object_is_not_public</code></a></cite>, issue #6465.
+				<a href="#cite-lemmy6465-a">&#8617;</a>
+			</li>
+			<li id="ref-m-jsonld"><em>Measured.</em> December 2026. Expansion and compaction run with <code>jsonld</code> 8.3.3 against the normative ActivityStreams context.
+				<a href="#cite-m-jsonld-a">&#8617;</a>
+			</li>
+			<li id="ref-ascontext">W3C. <cite><a target="_blank" href="https://www.w3.org/ns/activitystreams">The ActivityStreams 2.0 normative JSON-LD context</a></cite>.
+				<a href="#cite-ascontext-a">&#8617;</a>
+			</li>
+			<li id="ref-funfedi">funfedi.dev. <cite>Support tables</cite>. The domain no longer resolves; recovered from the Internet Archive, December 2026. <em>Via funfedi's own testing across 9 implementations.</em>
+				<a href="#cite-funfedi-a">&#8617;</a>
+			</li>
+			<li id="ref-fedify710">Fedify. <cite><a target="_blank" href="https://github.com/fedify-dev/fedify/pull/710">Emit the full Public IRI rather than the compacted form</a></cite>, pull request #710, April 2026.
+				<a href="#cite-fedify710-a">&#8617;</a> <a href="#cite-fedify710-b">&#8617;</a>
+			</li>
+			<li id="ref-lemmy6466">Lemmy. <cite><a target="_blank" href="https://github.com/LemmyNet/lemmy/pull/6466">Accept <code>as:Public</code> and the full IRI</a></cite>, pull request #6466.
+				<a href="#cite-lemmy6466-a">&#8617;</a>
+			</li>
+			<li id="ref-nodebb">NodeBB. Issue discussing the compacted public address. <em>Via the issue thread.</em>
+				<a href="#cite-nodebb-a">&#8617;</a>
+			</li>
+			<li id="ref-as2core">W3C. <cite><a target="_blank" href="https://www.w3.org/TR/activitystreams-core/">Activity Streams 2.0</a></cite>. W3C Recommendation, 23 May 2017.
+				<a href="#cite-as2core-a">&#8617;</a>
+			</li>
+			<li id="ref-mastoap">Mastodon. <cite><a target="_blank" href="https://docs.joinmastodon.org/spec/activitypub/">ActivityPub — Mastodon documentation</a></cite>.
+				<a href="#cite-mastoap-a">&#8617;</a>
+			</li>
+			<li id="ref-m-authfetch"><em>Measured.</em> December 2026. Unauthenticated <code>GET</code> of an actor, <code>Accept: application/activity+json</code>, against each of the 52 Mastodon servers in that top 100.
+				<a href="#cite-m-authfetch-a">&#8617;</a>
+			</li>
+			<li id="ref-gtsfed">GoToSocial. <cite><a target="_blank" href="https://docs.gotosocial.org/en/latest/federation/">Federation — GoToSocial documentation</a></cite>.
+				<a href="#cite-gtsfed-a">&#8617;</a>
+			</li>
+			<li id="ref-m-thread"><em>Measured.</em> December 2026. One public thread of 13 posts; each post fetched anonymously from the <code>OrderedCollection</code> listing it.
+				<a href="#cite-m-thread-a">&#8617;</a>
+			</li>
+		</ol>
 	</section>
 
 	<section>
