@@ -59,6 +59,18 @@
 		And where I am relying on somebody else's testing rather than my own, this article says so.
 	</p>
 	<p>
+		A note on the word <em>standard</em>.
+		It does 2 jobs, and this article tries to keep them apart.
+		A thing can be a standard because an organisation blessed it — a <abbr title="World Wide Web Consortium">W3C</abbr> Recommendation, an <abbr title="Internet Engineering Task Force">IETF</abbr> <abbr title="Request For Comments">RFC</abbr>.
+		And a thing can be a standard because everybody uses it.
+	</p>
+	<p>
+		In the <strong>Fediverse</strong> those 2 sets overlap much less than you would expect.
+		Some of what everybody uses was never blessed by anyone.
+		Some of what was blessed is implemented by almost nobody.
+		Several of the falsehoods below are really a confusion between the two.
+	</p>
+	<p>
 		One more thing, before the list.
 		<strong>ActivityPub</strong> is not the whole of what a Fediverse server speaks.
 		Much of what follows is true <em>because</em> of that.
@@ -375,8 +387,117 @@
 	</section>
 
 	<section>
-		<h1>Actors and Identity</h1>
+		<h1 id="actors">Actors and Identity</h1>
 		<ol>
+			<li>
+				<p><strong>A user's keys are the user's keys.</strong></p>
+				<p>
+					They are the server's keys.
+				</p>
+				<p>
+					When an account is created, the <em>server</em> generates the key pair.
+					The server stores the private key.
+					The server signs with it.
+					The user is never shown it, cannot export it, cannot rotate it, and cannot use it anywhere else.
+				</p>
+				<p>
+					What the user has is a <em>delegation</em> — an arrangement where somebody else holds the key and signs on their behalf.
+					The <code>publicKey</code> on an actor document is not <q>Alice's key</q>. It is <q>the key Alice's server uses when it speaks as Alice</q>.
+				</p>
+			</li>
+			<li>
+				<p><strong>A signature on an activity proves the user produced it.</strong></p>
+				<p>
+					It proves the <em>server</em> produced it.
+				</p>
+				<p>
+					Since the server holds the key, the server can sign anything as any of its users, at any time, with no cooperation from them and no trace.
+					A post you never wrote, signed as you, is indistinguishable on the wire from one you did write.
+				</p>
+				<p>
+					This is not a flaw in anyone's implementation. It is what delegated keys mean.
+				</p>
+			</li>
+			<li>
+				<p><strong>Only the user can act as the user.</strong></p>
+				<p>
+					An administrator with database access can act as any account on the server.
+					So can anyone who compromises the server, and so can anyone who compels its operator.
+				</p>
+				<p>
+					<strong>ActivityPub</strong> offers no mechanism that would let a reader tell the difference, because from outside there is no difference to tell.
+				</p>
+			</li>
+			<li>
+				<p><strong>I can take my identity with me when I move servers.</strong></p>
+				<p>
+					You can take your <em>followers</em>.
+					That is a genuinely different thing, and it is all the migration mechanism does.
+				</p>
+				<p>
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-7628 describes a <code>Move</code> activity addressed to the followers of both actors, with <code>alsoKnownAs</code> on the new actor and <code>movedTo</code> on the old<sup><a id="cite-fep7628-a" href="#ref-fep7628">21</a></sup>.
+					Everything else is new: new actor <code>id</code>, new key pair, new inbox, new handle.
+				</p>
+				<p>
+					And it only works if the old server is still running and cooperating.
+					A server that has gone away, or whose operator does not want to let you go, cannot send the <code>Move</code>.
+					I.e., your ability to leave depends on the goodwill of the thing you are leaving.
+				</p>
+			</li>
+			<li>
+				<p><strong>My posts come with me.</strong></p>
+				<p>
+					They do not.
+					The <code>Move</code> mechanism moves followers and nothing else.
+					Your posts stay on the old server, under the old actor's <code>id</code>, signed by a key you never held.
+				</p>
+			</li>
+			<li>
+				<p><strong>After I leave, I can still prove what I wrote was mine.</strong></p>
+				<p>
+					You cannot.
+					You never had the key, so there is nothing you can produce to demonstrate authorship independently of the server that signed for you.
+				</p>
+				<p>
+					If that server disappears, so does the only evidence.
+					If that server lies about what you wrote, you have no way to contradict it.
+				</p>
+			</li>
+			<li>
+				<p><strong>This is inherent to federated social networking.</strong></p>
+				<p>
+					It is a design choice, and other designs exist.
+				</p>
+				<p>
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-ef61, <q>Portable Objects</q>, gives objects server-independent identifiers rooted in a <code>did:key</code> the <em>user</em> controls — <code>ap://did:key:z6Mkr…/actor</code> with the hosting server named only as a <code>@gateway</code> parameter<sup><a id="cite-fepef61-a" href="#ref-fepef61">22</a></sup>.
+					Under that model the signature follows the user rather than the host.
+				</p>
+				<p>
+					It is a <code>DRAFT</code>, received in December 2023.
+					So is every other serious attempt at user-held keys in this ecosystem.
+				</p>
+			</li>
+			<li>
+				<p><strong>Every actor has a public key.</strong></p>
+				<p>
+					Nothing in <strong>ActivityPub</strong> requires one — the Recommendation does not define <code>publicKey</code> at all.
+					It is a convention inherited from the abandoned <strong>LD Signatures</strong> draft, which is why it sits in the <code>https://w3id.org/security/v1</code> context rather than in ActivityStreams.
+				</p>
+			</li>
+			<li>
+				<p><strong><code>publicKey</code> is the way to publish a key.</strong></p>
+				<p>
+					It is the <em>common</em> way, not the specified way.
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-521a defines a different representation — a <code>Multikey</code> in an <code>assertionMethod</code> — and it reached <code>FINAL</code> in June 2025<sup><a id="cite-fep521a-a" href="#ref-fep521a">23</a></sup>.
+				</p>
+				<p>
+					So a correct implementation must read both, and the one you emit determines who can verify you.
+				</p>
+				<p>
+					Worse: <code>publicKey</code> does not survive <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processing intact.
+					I round-tripped 8 real actor documents through expansion and compaction, and <code>publicKey</code> was <mark>renamed in all 7 that had one</mark><sup><a id="cite-m-roundtrip-a" href="#ref-m-roundtrip">24</a></sup>.
+				</p>
+			</li>
 		</ol>
 	</section>
 
@@ -500,7 +621,7 @@
 					A <code>Follow</code> that was accepted but whose <code>Accept</code> never arrived leaves one server thinking the follow succeeded and the other thinking it did not.
 				</p>
 				<p>
-					This drift is common enough to have a <abbr title="Fediverse Enhancement Proposal">FEP</abbr> for repairing it<sup><a id="cite-fep8fcf-a" href="#ref-fep8fcf">21</a></sup> — which tells you how often it happens.
+					This drift is common enough to have a <abbr title="Fediverse Enhancement Proposal">FEP</abbr> for repairing it<sup><a id="cite-fep8fcf-a" href="#ref-fep8fcf">25</a></sup> — which tells you how often it happens.
 				</p>
 			</li>
 			<li>
@@ -570,7 +691,7 @@
 				</p>
 				<p>
 					The standard consequence is the <em>zombie post</em>: a server receives the <code>Delete</code> before the <code>Create</code>, ignores a deletion for an object it has never seen, and then creates the object.
-					The post appears, and stays<sup><a id="cite-fedifyhard-a" href="#ref-fedifyhard">22</a></sup>.
+					The post appears, and stays<sup><a id="cite-fedifyhard-a" href="#ref-fedifyhard">26</a></sup>.
 					<em>Via Fedify's testing.</em>
 				</p>
 			</li>
@@ -635,7 +756,7 @@
 				</p>
 				<p>
 					And the negotiation is fragile.
-					I sent <strong>Mastodon</strong> a perfectly ordinary <code>Accept: application/ld+json;q=1.0, */*;q=0.1</code> — a header expressing a preference, which is what <code>q</code> values are for — and got a <code>301</code> redirect to the <abbr title="HyperText Markup Language">HTML</abbr> page instead of the actor<sup><a id="cite-m-qvalue-a" href="#ref-m-qvalue">23</a></sup>.
+					I sent <strong>Mastodon</strong> a perfectly ordinary <code>Accept: application/ld+json;q=1.0, */*;q=0.1</code> — a header expressing a preference, which is what <code>q</code> values are for — and got a <code>301</code> redirect to the <abbr title="HyperText Markup Language">HTML</abbr> page instead of the actor<sup><a id="cite-m-qvalue-a" href="#ref-m-qvalue">27</a></sup>.
 					The same request without <code>q</code> values returns the actor.
 				</p>
 			</li>
@@ -743,8 +864,421 @@
 	</section>
 
 	<section>
-		<h1>Security</h1>
+		<h1 id="security">Security</h1>
 		<ol>
+			<li>
+				<p><strong>ActivityPub specifies how to authenticate a request.</strong></p>
+				<p>
+					It does not.
+					Authentication lives in Appendix B, which is <em>non-normative</em>, and which says so plainly:
+					<q>at the time of standardization, there are no strongly agreed upon mechanisms for authentication</q><sup><a id="cite-ap-p" href="#ref-ap">1</a></sup>.
+				</p>
+				<p>
+					I.e., the single most security-critical part of federating is, in the Recommendation, an acknowledged gap.
+				</p>
+			</li>
+			<li>
+				<p><strong>Then at least ActivityPub requires HTTP Signatures.</strong></p>
+				<p>
+					<strong>ActivityPub</strong> requires nothing of the sort.
+					<strong>HTTP Signatures</strong> is not mentioned in the Recommendation.
+				</p>
+				<p>
+					The <em>Fediverse</em> requires them — which is a different statement, and the gap between those two statements is where most of this section lives.
+					On <strong>SocialHub</strong>, silverpill put the practical position:
+					<q>only HTTP signatures and Webfinger qualify</q> as features with overwhelming implementer support<sup><a id="cite-sh4534-b" href="#ref-sh4534">5</a></sup>.
+				</p>
+			</li>
+			<li>
+				<p><strong>The Fediverse signs with RFC 9421, the blessed HTTP Message Signatures standard.</strong></p>
+				<p>
+					Most of it uses <code>draft-cavage-http-signatures-12</code> — an IETF Internet-Draft that <em>expired</em><sup><a id="cite-cavage-a" href="#ref-cavage">28</a></sup>.
+				</p>
+				<p>
+					<abbr title="Request For Comments">RFC</abbr> 9421 is the standard that draft eventually became, published in February 2024. Adoption is partial and slow.
+				</p>
+			</li>
+			<li>
+				<p><strong>The Fediverse has migrated to RFC 9421 by now.</strong></p>
+				<p>
+					It has not.
+					I went through the SWICG's own adoption tracker, which lists 71 implementations<sup><a id="cite-swicg9421-a" href="#ref-swicg9421">29</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+full support for RFC 9421 ............ 15
+no support ...........................  9
+accept it, but do not send it ........  3
+unknown / not recorded ............... 43
+					</code></pre>
+				</figure>
+				<p>
+					So you cannot send only <abbr title="Request For Comments">RFC</abbr> 9421, and you cannot send only the expired draft.
+					You have to do both, and guess.
+				</p>
+			</li>
+			<li>
+				<p><strong>If a server accepts RFC 9421, it sends RFC 9421.</strong></p>
+				<p>
+					Three in that tracker accept it and do not send it — <strong>Mastodon</strong> among them.
+				</p>
+				<p>
+					Which means acceptance tells you nothing about what you will receive, and you must verify both formats regardless of what a peer claims to support.
+				</p>
+			</li>
+			<li>
+				<p><strong>I can send both signature versions at once, to be safe.</strong></p>
+				<p>
+					That is often worse than sending one.
+					A verifier that sees both may check the one you did not expect, or reject the request as malformed, or — depending on how it parses — verify a different set of headers than you signed.
+				</p>
+				<p>
+					The usual workaround is <em>double-knocking</em>: send one format, and if it is rejected, retry with the other.
+				</p>
+			</li>
+			<li>
+				<p><strong>Double-knocking works.</strong></p>
+				<p>
+					It works when the rejection is distinguishable. Often it is not.
+				</p>
+				<p>
+					A <code>401</code> may mean your signature format was wrong, or your clock is off, or the key could not be fetched, or you are blocked, or the server requires authentication you did not send.
+					All of these look identical from outside, so the retry is a guess — and a retry that also fails leaves you unable to tell whether to try a third thing or give up.
+				</p>
+			</li>
+			<li>
+				<p><strong>A <code>401</code> tells me what went wrong.</strong></p>
+				<p>
+					It tells you that you may not have it.
+					No specification defines a machine-readable reason, and no convention has emerged.
+				</p>
+				<p>
+					This is the general problem from the General section, in its most expensive form: the error path is the path you most need information on, and it is the path with the least.
+				</p>
+			</li>
+			<li>
+				<p><strong><code>hs2019</code> names an algorithm.</strong></p>
+				<p>
+					It deliberately does not.
+					In the later Cavage drafts <code>hs2019</code> is a placeholder meaning <q>the algorithm is determined by the key</q> — you are supposed to look at the key material to find out what to use.
+				</p>
+				<p>
+					In practice almost everything means <code>RSASSA-PKCS1-v1_5</code> with <abbr title="Secure Hash Algorithm 2, 256-bit">SHA-256</abbr>, and plenty of implementations write the older literal <code>rsa-sha256</code> instead. You must accept both spellings of the same thing.
+				</p>
+			</li>
+			<li>
+				<p><strong><code>(request-target)</code> is unambiguous.</strong></p>
+				<p>
+					It is a constructed string — lowercased method, space, path-and-query:
+				</p>
+				<figure>
+					<pre><code>
+(request-target): post /users/alice/inbox
+
+@method: POST
+@target-uri: https://example.com/users/alice/inbox
+					</code></pre>
+					<figcaption>
+						The Cavage-draft construction, and the <abbr title="Request For Comments">RFC</abbr> 9421 derived components that replaced it.
+					</figcaption>
+				</figure>
+				<p>
+					And implementations disagree about its edges.
+					Whether the query string is included, how an empty path is written, and what happens behind a proxy that rewrites the path are all places where two correct-looking implementations produce different strings and therefore different signatures.
+				</p>
+				<p>
+					<abbr title="Request For Comments">RFC</abbr> 9421 replaced it with explicit <em>derived components</em> (<code>@method</code>, <code>@target-uri</code>, <code>@authority</code>) precisely because of this.
+				</p>
+			</li>
+			<li>
+				<p><strong>The <code>Digest</code> header is the RFC 9530 <code>Content-Digest</code> header.</strong></p>
+				<p>
+					They are different headers, with different names and different syntax.
+					The <strong>Fediverse</strong> uses the older <code>Digest</code>, from the obsoleted <abbr title="Request For Comments">RFC</abbr> 3230.
+				</p>
+				<p>
+					Over the same 110 bytes of request body, the two look like this:
+				</p>
+				<figure>
+					<pre><code>
+Digest: SHA-256=0m6Ov9HC4/h4Tut5eAkbdhVMrHnyd27/Fk78ye/yXOk=
+
+Content-Digest: sha-256=:0m6Ov9HC4/h4Tut5eAkbdhVMrHnyd27/Fk78ye/yXOk=:
+					</code></pre>
+					<figcaption>
+						The same <abbr title="Secure Hash Algorithm 2, 256-bit">SHA-256</abbr> digest, written for <abbr title="Request For Comments">RFC</abbr> 3230 and for <abbr title="Request For Comments">RFC</abbr> 9530.
+					</figcaption>
+				</figure>
+				<p>
+					3 differences, all of which will break a parser that expects the other one.
+					The header name differs.
+					The algorithm is <code>SHA-256</code> in the old one and lowercase <code>sha-256</code> in the new one.
+					And <abbr title="Request For Comments">RFC</abbr> 9530 is a structured field, so the base64 is a <em>byte sequence</em> — wrapped in colons, <code>:…:</code>.
+				</p>
+				<p>
+					I.e., they are not interchangeable, and a server sending one to a server expecting the other fails a digest check it is computing correctly.
+				</p>
+			</li>
+			<li>
+				<p><strong>The <code>Digest</code> is over the JSON.</strong></p>
+				<p>
+					It is over the <em>bytes of the request body</em>.
+					That distinction is the whole point: a digest over a parsed structure would let anyone re-serialise the document and keep the digest valid.
+				</p>
+				<p>
+					Which gives the rule the rest of this section depends on — <strong>verify the signature against the exact bytes you received, and then process those same bytes.</strong>
+					Not a re-serialisation. Not a round-trip. The same bytes.
+				</p>
+			</li>
+			<li>
+				<p><strong>I can verify the signature, then hand the document to my JSON-LD processor.</strong></p>
+				<p>
+					You can, and that is where a class of bugs lives.
+					The signature covers bytes. <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processing produces a <em>different document</em> — I measured round-trips on 8 real captured documents and <mark>0 of the 8 survived unchanged</mark><sup><a id="cite-m-roundtrip-b" href="#ref-m-roundtrip">24</a></sup>.
+				</p>
+				<p>
+					So the thing you verified and the thing you acted on are not the same thing.
+					An attacker who can make those two readings differ can get a signature checked against one document and a side effect applied from another.
+				</p>
+			</li>
+			<li>
+				<p><strong>Verifying a signature and processing the document see the same data.</strong></p>
+				<p>
+					Only if you are careful to make it so.
+					Beyond <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processing, duplicate <abbr title="JavaScript Object Notation">JSON</abbr> keys, differing Unicode normalisation, and number formatting can all make a verifier and a parser disagree about what the document says.
+				</p>
+			</li>
+			<li>
+				<p><strong>HTTP Signatures authenticate the object.</strong></p>
+				<p>
+					They authenticate <em>the request</em>.
+					They tell you that whoever holds a particular key sent these bytes to this endpoint. They say nothing about whether the object inside is genuine, or whether the sender was entitled to send it.
+				</p>
+			</li>
+			<li>
+				<p><strong>A signed activity is an authorised activity.</strong></p>
+				<p>
+					Authentication is not authorisation, and <strong>ActivityPub</strong> specifies no authorisation model at all.
+				</p>
+				<p>
+					A validly signed request can still be a <code>Delete</code> for an object the signer does not own, an <code>Update</code> to someone else's post, or an <code>Accept</code> of a <code>Follow</code> that was never sent.
+					Every one of those checks is yours to write.
+				</p>
+			</li>
+			<li>
+				<p><strong>If the <code>id</code> is on <code>example.com</code>, then <code>example.com</code> published it.</strong></p>
+				<p>
+					Anyone can put any <code>id</code> on any object and send it to you.
+					An <code>id</code> is a claim about origin, not evidence of it.
+				</p>
+				<p>
+					Checking that the object's origin matches the signer's origin is the single most important validation in a federating server, and it is nowhere in the Recommendation.
+					It is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-fe34<sup><a id="cite-fepfe34-a" href="#ref-fepfe34">30</a></sup> — a DRAFT.
+				</p>
+			</li>
+			<li>
+				<p><strong>An embedded object is as trustworthy as the activity that wrapped it.</strong></p>
+				<p>
+					It is not.
+					The signature covers the envelope; the object inside is whatever the sender chose to put there, including a complete forgery of a document hosted somewhere else.
+				</p>
+				<p>
+					So an embedded object from a server other than the object's own origin must be re-fetched from its origin, or discarded.
+					Taking it at face value is how one server gets to write posts attributed to users of another.
+				</p>
+			</li>
+			<li>
+				<p><strong>So I will just fetch every <code>id</code> I am given.</strong></p>
+				<p>
+					Now you have built a request forger.
+					A hostile <code>id</code> can point at <code>http://169.254.169.254/</code>, at <code>localhost</code>, or at anything else inside your network, and your server will dutifully fetch it<sup><a id="cite-fedifyhard-b" href="#ref-fedifyhard">26</a></sup>. <em>Via Fedify.</em>
+				</p>
+				<p>
+					<strong>ActivityPub</strong> anticipates this — Appendix B.3 is <q>Accessing localhost URIs</q> and B.4 is <q>URI Schemes</q><sup><a id="cite-ap-q" href="#ref-ap">1</a></sup> — but Appendix B is non-normative, so the protections are advice.
+				</p>
+			</li>
+			<li>
+				<p><strong>A signature on a <code>Delete</code> of an actor can be verified.</strong></p>
+				<p>
+					Often it cannot, and this is a genuine deadlock.
+					To verify the signature you need the actor's public key. To get the key you fetch the actor. The actor has just been deleted, so the fetch returns <code>410</code> or <code>404</code>.
+				</p>
+				<p>
+					So the one message that says <q>this account is gone</q> is the one message you structurally cannot authenticate.
+					Implementations either cache keys against this case or accept actor deletions unverified — and the second is a way to delete other people's accounts.
+				</p>
+			</li>
+			<li>
+				<p><strong>Caching and signatures are independent concerns.</strong></p>
+				<p>
+					Key caching is what makes the previous item survivable, and it is also an attack surface: a key cached too long lets a revoked or rotated key keep working, and a key cached too briefly turns every inbox delivery into an extra fetch.
+				</p>
+				<p>
+					No specification says how long to cache a key. There is no revocation mechanism.
+				</p>
+			</li>
+			<li>
+				<p><strong>An actor's key never changes.</strong></p>
+				<p>
+					Keys rotate — after a compromise, a migration, or a software change.
+					There is no notification, no revocation list, and no versioning. You find out when verification starts failing.
+				</p>
+			</li>
+			<li>
+				<p><strong><code>keyId</code> is an actor URL with a fragment.</strong></p>
+				<p>
+					Usually it looks like this:
+				</p>
+				<figure>
+					<pre><code>
+Signature: keyId="https://example.com/users/alice#main-key",
+           algorithm="rsa-sha256",
+           headers="(request-target) host date digest",
+           signature="&lt;base64&gt;"
+					</code></pre>
+				</figure>
+				<p>
+					But that <code>keyId</code> shape is convention, not specification.
+					Some implementations use a separate document with its own <code>id</code>; some use a different fragment; some return a key document that does not point back at an actor at all.
+				</p>
+				<p>
+					So you must resolve <code>keyId</code> and then check that the key you got actually belongs to the actor you think sent the request. The link has to be verified in both directions.
+				</p>
+			</li>
+			<li>
+				<p><strong>Everyone allows the same clock skew.</strong></p>
+				<p>
+					Nothing specifies a tolerance.
+					Implementations commonly allow somewhere between 30 seconds and a few minutes, and a server whose clock has drifted will have its requests rejected by some peers and accepted by others — with a <code>401</code> that does not mention time.
+				</p>
+			</li>
+			<li>
+				<p><strong>You can forward a signed request.</strong></p>
+				<p>
+					You cannot.
+					jenniferplusplus, on <strong>SocialHub</strong>:
+					<q>You cannot forward the entire signed http message. It won't validate.</q><sup><a id="cite-sh4534-c" href="#ref-sh4534">5</a></sup>
+				</p>
+				<p>
+					The signature covers the target — method, path, host — so it is valid only for the hop it was made for.
+					This is exactly why inbox forwarding re-signs as the forwarding server, and why that forwarded activity carries no proof of its original sender.
+					It is also why <strong>LD Signatures</strong> survive.
+				</p>
+			</li>
+			<li>
+				<p><strong>LD Signatures are a standard, so there is a specification I can implement against.</strong></p>
+				<p>
+					Be careful with that word here.
+				</p>
+				<p>
+					In one sense <strong>LD Signatures</strong> plainly <em>are</em> a standard.
+					They are widely deployed, you will receive them, and you have to handle them.
+					That is what a developer usually means by the word.
+				</p>
+				<p>
+					In the other sense — blessed by some organisation, with a specification somebody is answerable for — they are not, and never were.
+					<code>RsaSignature2017</code> comes from a <abbr title="World Wide Web Consortium">W3C</abbr> Community Group draft that was abandoned before it became anything.
+					It is not a <abbr title="World Wide Web Consortium">W3C</abbr> Recommendation.
+					A Community Group report is not on the <abbr title="World Wide Web Consortium">W3C</abbr> standards track at all.
+				</p>
+				<p>
+					So you are implementing against an unmaintained document that describes a mechanism everybody uses.
+					It survives because it solves the forwarding problem that <strong>HTTP Signatures</strong> cannot — and nothing blessed has replaced it.
+				</p>
+				<p>
+					The intended replacement is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-8b32, Object Integrity Proofs<sup><a id="cite-fep8b32-a" href="#ref-fep8b32">31</a></sup>.
+					It is a <code>DRAFT</code>.
+				</p>
+			</li>
+			<li>
+				<p><strong>Mastodon has stopped using LD Signatures.</strong></p>
+				<p>
+					It still produces them for some activities, because relays and forwarded activities need a signature that survives a hop.
+					Treating them as gone will break your handling of anything that reached you indirectly.
+				</p>
+			</li>
+			<li>
+				<p><strong>One captured signature is good for one activity.</strong></p>
+				<p>
+					An <strong>LD Signature</strong> covers a canonicalised document rather than a transport request, so it stays valid wherever that document goes — which is the point, and also the risk.
+					A document that is signed, forwarded, and re-forwarded carries its proof with it, including to places the author never addressed.
+				</p>
+			</li>
+			<li>
+				<p><strong>“Authorized fetch” authorizes.</strong></p>
+				<p>
+					It authenticates. It tells the serving instance which <em>server</em> is asking, so it can apply blocks.
+				</p>
+				<p>
+					It does not establish that the asking server will respect anything once it has the data, and it appears in no specification. The term is not defined anywhere normative.
+				</p>
+				<p>
+					Measured in December 2026: <mark>24 of the 52 Mastodon servers in the top 100 by account count — 46% — return <code>401</code></mark> to an unauthenticated actor fetch<sup><a id="cite-m-authfetch-b" href="#ref-m-authfetch">18</a></sup>.
+				</p>
+			</li>
+			<li>
+				<p><strong>There is a standard way to find a server's instance actor.</strong></p>
+				<p>
+					There is not, and <strong>Fedify</strong> says so directly: the instance actor is <q>the community's workaround</q> for signing requests that are not on behalf of any user, and <q>You won't find that in the spec.</q><sup><a id="cite-fedifyhard-c" href="#ref-fedifyhard">26</a></sup>
+				</p>
+				<p>
+					<strong>Mastodon</strong> puts it at <code>/actor</code>. Others put it elsewhere. You discover it by convention, or by guessing.
+				</p>
+			</li>
+			<li>
+				<p><strong>Authorized fetch stops people scraping the Fediverse.</strong></p>
+				<p>
+					Two things are wrong with that.
+					It mostly does not stop them.
+					And what they are doing is mostly not <a href="https://reiver.link/web-scraping/">scraping</a>.
+				</p>
+				<p>
+					Scraping is a machine reading a user interface that was built only for people, with no provision for machines — making the machine-illegible machine-legible.
+					Where there is an <abbr title="Application Programming Interface">API</abbr>, there is no scraping, because there is nothing to scrape off.
+					Reading <abbr title="JavaScript Object Notation">JSON</abbr> is not scraping.
+					Neither is reading microformats, Microdata, <abbr title="Resource Description Framework in Attributes">RDFa</abbr>, <code>rel</code>-* semantic <abbr title="HyperText Markup Language">HTML</abbr>, or a <code>&lt;meta/&gt;</code> element.
+				</p>
+				<p>
+					<strong>ActivityPub</strong> is an <abbr title="Application Programming Interface">API</abbr>.
+					An actor document served as <code>application/activity+json</code> is machine-legible <em>on purpose</em>.
+					Reading it is ordinary <abbr title="Application Programming Interface">API</abbr> consumption.
+				</p>
+				<p>
+					The distinction is live on a single <strong>Mastodon</strong> <abbr title="Uniform Resource Locator">URL</abbr>.
+					Ask for <code>text/html</code> and you get a page built for a person.
+					Ask for <code>application/activity+json</code> and you get the <abbr title="Application Programming Interface">API</abbr>.
+					Only the first of those could be scraped.
+				</p>
+				<p>
+					As for the blocking: anyone who wants bulk access can run a federating server, follow accounts, and have the posts delivered to them.
+					That is the protocol working exactly as designed.
+				</p>
+				<p>
+					So the accurate version is narrower and less comforting.
+					Authorized fetch raises the cost of <em>anonymous</em> collection.
+					It does not prevent collection — and the collectors are not scrapers.
+				</p>
+			</li>
+			<li>
+				<p><strong>Checking <code>Content-Type</code> fixes the media-upload impersonation problem.</strong></p>
+				<p>
+					A server that lets users upload files to a domain it also serves actor documents from can be made to serve an attacker-chosen document from a trusted origin.
+					Checking the declared <code>Content-Type</code> is not sufficient, because the attacker frequently controls it.
+				</p>
+				<p>
+					The durable fix is to serve user-uploaded content from a separate origin.
+				</p>
+			</li>
+			<li>
+				<p><strong>If two implementations co-design an extension, they will read it the same way.</strong></p>
+				<p>
+					Not unless they also agree on how it is processed.
+					Two servers can agree on a property name, both declare it in their contexts, and still disagree — because one compacts the document before reading it and the other reads the raw <abbr title="JavaScript Object Notation">JSON</abbr>, and those produce different property names.
+				</p>
+				<p>
+					Agreeing on a feature is not the same as agreeing on a representation.
+				</p>
+			</li>
 		</ol>
 	</section>
 
@@ -797,7 +1331,7 @@
 		</p>
 		<ol>
 			<li id="ref-ap">W3C. <cite><a target="_blank" href="https://www.w3.org/TR/activitypub/">ActivityPub</a></cite>. W3C Recommendation, 23 January 2018.
-				<a href="#cite-ap-a">&#8617;</a> <a href="#cite-ap-b">&#8617;</a> <a href="#cite-ap-c">&#8617;</a> <a href="#cite-ap-d">&#8617;</a> <a href="#cite-ap-e">&#8617;</a> <a href="#cite-ap-f">&#8617;</a> <a href="#cite-ap-g">&#8617;</a> <a href="#cite-ap-h">&#8617;</a> <a href="#cite-ap-i">&#8617;</a> <a href="#cite-ap-j">&#8617;</a> <a href="#cite-ap-k">&#8617;</a> <a href="#cite-ap-l">&#8617;</a> <a href="#cite-ap-m">&#8617;</a> <a href="#cite-ap-n">&#8617;</a> <a href="#cite-ap-o">&#8617;</a>
+				<a href="#cite-ap-a">&#8617;</a> <a href="#cite-ap-b">&#8617;</a> <a href="#cite-ap-c">&#8617;</a> <a href="#cite-ap-d">&#8617;</a> <a href="#cite-ap-e">&#8617;</a> <a href="#cite-ap-f">&#8617;</a> <a href="#cite-ap-g">&#8617;</a> <a href="#cite-ap-h">&#8617;</a> <a href="#cite-ap-i">&#8617;</a> <a href="#cite-ap-j">&#8617;</a> <a href="#cite-ap-k">&#8617;</a> <a href="#cite-ap-l">&#8617;</a> <a href="#cite-ap-m">&#8617;</a> <a href="#cite-ap-n">&#8617;</a> <a href="#cite-ap-o">&#8617;</a> <a href="#cite-ap-p">&#8617;</a> <a href="#cite-ap-q">&#8617;</a>
 			</li>
 			<li id="ref-mastofed">Mastodon. <cite><a target="_blank" href="https://github.com/mastodon/mastodon/blob/main/FEDERATION.md">FEDERATION.md</a></cite>.
 				<a href="#cite-mastofed-a">&#8617;</a> <a href="#cite-mastofed-b">&#8617;</a>
@@ -809,7 +1343,7 @@
 				<a href="#cite-fep67ff-a">&#8617;</a>
 			</li>
 			<li id="ref-sh4534">Steve Bate, in <cite><a target="_blank" href="https://socialhub.activitypub.rocks/t/4534">Next steps for ActivityPub standardisation</a></cite>, post #66. SocialHub, 2024.
-				<a href="#cite-sh4534-a">&#8617;</a>
+				<a href="#cite-sh4534-a">&#8617;</a> <a href="#cite-sh4534-b">&#8617;</a> <a href="#cite-sh4534-c">&#8617;</a>
 			</li>
 			<li id="ref-fediforum">FediForum session notes. <cite>ActivityPub C2S</cite>.
 				<a href="#cite-fediforum-a">&#8617;</a>
@@ -848,7 +1382,7 @@
 				<a href="#cite-mastoap-a">&#8617;</a>
 			</li>
 			<li id="ref-m-authfetch"><em>Measured.</em> December 2026. Unauthenticated <code>GET</code> of an actor, <code>Accept: application/activity+json</code>, against each of the 52 Mastodon servers in that top 100.
-				<a href="#cite-m-authfetch-a">&#8617;</a>
+				<a href="#cite-m-authfetch-a">&#8617;</a> <a href="#cite-m-authfetch-b">&#8617;</a>
 			</li>
 			<li id="ref-gtsfed">GoToSocial. <cite><a target="_blank" href="https://docs.gotosocial.org/en/latest/federation/">Federation — GoToSocial documentation</a></cite>.
 				<a href="#cite-gtsfed-a">&#8617;</a>
@@ -856,14 +1390,38 @@
 			<li id="ref-m-thread"><em>Measured.</em> December 2026. One public thread of 13 posts; each post fetched anonymously from the <code>OrderedCollection</code> listing it.
 				<a href="#cite-m-thread-a">&#8617;</a> <a href="#cite-m-thread-b">&#8617;</a>
 			</li>
+			<li id="ref-fep7628">silverpill. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/7628/fep-7628.md">FEP-7628: Move actor</a></cite>. Fediverse Enhancement Proposal, FINAL (26 August 2026).
+				<a href="#cite-fep7628-a">&#8617;</a>
+			</li>
+			<li id="ref-fepef61">silverpill. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/ef61/fep-ef61.md">FEP-ef61: Portable Objects</a></cite>. Fediverse Enhancement Proposal, DRAFT (received 6 December 2023).
+				<a href="#cite-fepef61-a">&#8617;</a>
+			</li>
+			<li id="ref-fep521a">silverpill. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/521a/fep-521a.md">FEP-521a: Representing actor's public keys</a></cite>. Fediverse Enhancement Proposal, FINAL (14 June 2025).
+				<a href="#cite-fep521a-a">&#8617;</a>
+			</li>
+			<li id="ref-m-roundtrip"><em>Measured.</em> December 2026. Eight ActivityPub documents captured from live servers, expanded and re-compacted against the normative context; none round-tripped unchanged, and <code>publicKey</code> was renamed in all seven that had one.
+				<a href="#cite-m-roundtrip-a">&#8617;</a> <a href="#cite-m-roundtrip-b">&#8617;</a>
+			</li>
 			<li id="ref-fep8fcf">silverpill. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/8fcf/fep-8fcf.md">FEP-8fcf: Followers collection synchronization across servers</a></cite>. Fediverse Enhancement Proposal.
 				<a href="#cite-fep8fcf-a">&#8617;</a>
 			</li>
 			<li id="ref-fedifyhard">Hong Minhee. <cite><a target="_blank" href="https://hongminhee.org/blog/2025/why-implementing-activitypub-is-hard/">Why implementing ActivityPub is hard</a></cite>. <em>Via Fedify's testing; not reproduced here.</em>
-				<a href="#cite-fedifyhard-a">&#8617;</a>
+				<a href="#cite-fedifyhard-a">&#8617;</a> <a href="#cite-fedifyhard-b">&#8617;</a> <a href="#cite-fedifyhard-c">&#8617;</a>
 			</li>
 			<li id="ref-m-qvalue"><em>Measured.</em> December 2026. <code>GET</code> of a Mastodon actor with <code>Accept: application/ld+json;q=1.0, */*;q=0.1</code> returned <code>301</code> to HTML; the same request without q-values returned the actor.
 				<a href="#cite-m-qvalue-a">&#8617;</a>
+			</li>
+			<li id="ref-cavage">M. Cavage, M. Sporny. <cite><a target="_blank" href="https://datatracker.ietf.org/doc/html/draft-cavage-http-signatures-12">Signing HTTP Messages</a></cite>, draft-cavage-http-signatures-12. IETF Internet-Draft; expired.
+				<a href="#cite-cavage-a">&#8617;</a>
+			</li>
+			<li id="ref-swicg9421">W3C Social Web Incubator Community Group. <cite>RFC 9421 adoption tracker</cite>, 71 implementations recorded. Read December 2026.
+				<a href="#cite-swicg9421-a">&#8617;</a>
+			</li>
+			<li id="ref-fepfe34">a. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/fe34/fep-fe34.md">FEP-fe34: Origin-based security model</a></cite>. Fediverse Enhancement Proposal, DRAFT.
+				<a href="#cite-fepfe34-a">&#8617;</a>
+			</li>
+			<li id="ref-fep8b32">silverpill. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/8b32/fep-8b32.md">FEP-8b32: Object Integrity Proofs</a></cite>. Fediverse Enhancement Proposal, DRAFT.
+				<a href="#cite-fep8b32-a">&#8617;</a>
 			</li>
 		</ol>
 	</section>
