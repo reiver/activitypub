@@ -1302,8 +1302,183 @@ obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
 	</section>
 
 	<section>
-		<h1>Handles in Every Language</h1>
+		<h1 id="handles">Handles in Every Language</h1>
 		<ol>
+			<li>
+				<p><strong>A userpart is <code>[a-z0-9_.-]</code>.</strong></p>
+				<p>
+					That is one implementation's policy, not the grammar.
+					<abbr title="Request For Comments">RFC</abbr> 7565 says<sup><a id="cite-rfc7565-b" href="#ref-rfc7565">37</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+acctURI  = "acct" ":" userpart "@" host
+userpart = unreserved / sub-delims
+           0*( unreserved / pct-encoded / sub-delims )
+					</code></pre>
+				</figure>
+				<p>
+					<code>unreserved</code> adds <code>~</code> to the set you expected.
+					<code>sub-delims</code> adds <code>! $ &amp; ' ( ) * + , ; =</code>.
+					And <code>pct-encoded</code> admits anything at all.
+				</p>
+				<p>
+					So <code>acct:a+b@example.com</code> and <code>acct:o'brien@example.com</code> are both well-formed, and a validator built from the character class above rejects them.
+				</p>
+			</li>
+			<li>
+				<p><strong>A Fediverse handle is ASCII.</strong></p>
+				<p>
+					An <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> is ASCII, because every <abbr title="Uniform Resource Identifier">URI</abbr> is.
+					The <em>handle</em> it encodes need not be.
+				</p>
+				<p>
+					<abbr title="Request For Comments">RFC</abbr> 7565 §6 is explicit: the scheme
+					<q>allows any character from the Unicode repertoire encoded as UTF-8 and then percent-encoded into valid ASCII</q><sup><a id="cite-rfc7565-c" href="#ref-rfc7565">37</a></sup>.
+				</p>
+				<p>
+					I.e., the ASCII you see is a transport encoding. The identity underneath is Unicode.
+				</p>
+			</li>
+			<li>
+				<p><strong>Any Unicode string can be a userpart, then.</strong></p>
+				<p>
+					Before percent-encoding, <abbr title="Request For Comments">RFC</abbr> 7565 imposes 3 <code>MUST</code>s:
+				</p>
+				<blockquote>
+					<p>
+						The userpart consists only of Unicode code points that conform to the <abbr title="PRecis Enforcement, Comparison, and Internationalization of Strings">PRECIS</abbr> IdentifierClass specified in [RFC7564].
+					</p>
+					<p>
+						The host consists only of Unicode code points that conform to the rules specified in [RFC5892].
+					</p>
+					<p>
+						Internationalized domain name (IDN) labels are encoded as A-labels [RFC5890].
+					</p>
+				</blockquote>
+				<p>
+					3 separate specifications, none of which <strong>ActivityPub</strong> mentions, each governing a different part of the string.
+					<abbr title="PRecis Enforcement, Comparison, and Internationalization of Strings">PRECIS</abbr> excludes spaces, control characters and most symbols; <abbr title="Internationalized Domain Names in Applications">IDNA</abbr> governs the domain; and the domain must be written as an A-label.
+				</p>
+			</li>
+			<li>
+				<p><strong>So the handle's domain is whatever the user typed.</strong></p>
+				<p>
+					It must be the <em>A-label</em> — the punycode form.
+					<code>münchen.example</code> is an input, not an identifier. The identifier is <code>xn--mnchen-3ya.example</code>.
+				</p>
+				<p>
+					Which means a handle has 2 written forms that look nothing alike, and whether 2 handles are equal depends on normalising both to the same one before comparing.
+				</p>
+			</li>
+			<li>
+				<p><strong>Percent-encoding the handle once is enough.</strong></p>
+				<p>
+					The handle is percent-encoded to make the <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr>.
+					That <abbr title="Uniform Resource Identifier">URI</abbr> is then percent-encoded <em>again</em> to go into the <code>resource</code> query parameter.
+				</p>
+				<figure>
+					<pre><code>
+handle        tüst@example.com
+acct URI      acct:t%C3%BCst@example.com
+query param   ?resource=acct%3At%25C3%25BCst%40example.com
+                                ^^^ the % itself is now encoded
+					</code></pre>
+				</figure>
+				<p>
+					Encode once and the server sees a different userpart. Encode 3 times and so does it.
+					This is the most common <strong>WebFinger</strong> bug, and it only appears for users whose names are not ASCII — which is to say, not the developer's.
+				</p>
+			</li>
+			<li>
+				<p><strong>Internationalized handles work.</strong></p>
+				<p>
+					Measured, 30 December 2026. I asked 5 servers for a userpart containing <code>ü</code>, correctly percent-encoded<sup><a id="cite-m-i18n-a" href="#ref-m-i18n">38</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+mastodon.social       404
+misskey.io            404
+libranet.de           404
+community.nodebb.org  404
+piefed.social         200   (empty body — PieFed answers 200 to anything)
+					</code></pre>
+				</figure>
+				<p>
+					Those <code>404</code>s are honest: no such account exists on those servers.
+					What the test does establish is that the <em>double</em>-encoded form and the single-encoded form get the same answer on every server — so none of them is distinguishing the two.
+				</p>
+				<p>
+					The deeper point is that the specification permits a great deal that no deployed software exercises, and you cannot tell which from the outside.
+				</p>
+			</li>
+			<li>
+				<p><strong><code>preferredUsername</code> is the userpart.</strong></p>
+				<p>
+					It is a related string that is often equal to it, and that is not the same thing.
+					<code>preferredUsername</code> is <em>not</em> percent-encoded — it is a plain string in a <abbr title="JavaScript Object Notation">JSON</abbr> document — while the userpart in the <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> is.
+				</p>
+				<p>
+					So the round-trip check from the <a href="#webfinger">acct-URIs and WebFinger</a> section involves decoding one before comparing it with the other, and a comparison done the naive way fails for exactly the users whose names needed encoding.
+				</p>
+			</li>
+			<li>
+				<p><strong>Two handles that look the same are the same.</strong></p>
+				<p>
+					Unicode has many ways to produce identical-looking text.
+					Cyrillic <code>а</code> (U+0430) renders like Latin <code>a</code> (U+0061).
+					A precomposed <code>ü</code> (U+00FC) and a <code>u</code> followed by a combining diaeresis (U+0075 U+0308) are different strings that display identically.
+				</p>
+				<p>
+					Nothing in <strong>ActivityPub</strong> requires normalisation, and <abbr title="PRecis Enforcement, Comparison, and Internationalization of Strings">PRECIS</abbr> does not eliminate confusables — it was never meant to.
+					So <q>is this the same person I followed?</q> is a question your code must answer, and cannot answer by comparing display strings.
+				</p>
+			</li>
+			<li>
+				<p><strong>A handle reads left-to-right.</strong></p>
+				<p>
+					<code>@user@host</code> has a fixed logical order and no fixed <em>visual</em> order.
+					A handle containing Arabic or Hebrew is reordered for display by the bidirectional algorithm, and the <code>@</code> signs are neutral characters that take their direction from their surroundings.
+				</p>
+				<p>
+					Which means the same handle can be displayed with its parts in a different visual sequence depending on what sits next to it — and a user comparing what they see against what they expect may be comparing 2 different arrangements of the same string.
+				</p>
+			</li>
+			<li>
+				<p><strong>A handle can be spoken aloud.</strong></p>
+				<p>
+					Try reading <code>@xn--mnchen-3ya@xn--80akhbyknj4f.example</code> to somebody over a telephone.
+				</p>
+				<p>
+					This is not a joke item.
+					A handle is the <strong>Fediverse</strong>'s human-facing identifier — the thing that goes on a business card, into a podcast, onto a conference slide.
+					Once it is internationalized it may be unpronounceable, untypeable on the listener's keyboard, and ambiguous between its A-label and U-label forms.
+				</p>
+				<p>
+					<code>@user@host</code> looks like an email address, and that resemblance is doing a lot of work that nobody specified.
+				</p>
+			</li>
+			<li>
+				<p><strong>The <code>acct:</code> userpart can be an email address, since they look the same.</strong></p>
+				<p>
+					<abbr title="Request For Comments">RFC</abbr> 7565 exists precisely because <code>mailto:</code> was the wrong scheme for this.
+					Its introduction notes that <q>not all service providers offer email services or web interfaces on behalf of user accounts</q>, and it says an <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> does not
+					<q>enable interaction with a user's account using any particular application protocol, such as email</q><sup><a id="cite-rfc7565-d" href="#ref-rfc7565">37</a></sup>.
+				</p>
+				<p>
+					<code>acct:alice@example.com</code> and <code>mailto:alice@example.com</code> may both exist, may be different people, and have no defined relationship.
+				</p>
+			</li>
+			<li>
+				<p><strong><code>contentMap</code> makes a post multilingual.</strong></p>
+				<p>
+					<code>contentMap</code> holds <em>translations the author supplied</em>, keyed by language tag.
+					It translates nothing, and nothing requires an author to populate it.
+				</p>
+				<p>
+					In practice almost nothing does. A post usually carries <code>content</code> and a single language, and the receiving software decides — by its own rules — whether to show it to a reader who asked for another.
+				</p>
+			</li>
 		</ol>
 	</section>
 
@@ -1415,7 +1590,7 @@ obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
 					A <code>Follow</code> that was accepted but whose <code>Accept</code> never arrived leaves one server thinking the follow succeeded and the other thinking it did not.
 				</p>
 				<p>
-					This drift is common enough to have a <abbr title="Fediverse Enhancement Proposal">FEP</abbr> for repairing it<sup><a id="cite-fep8fcf-a" href="#ref-fep8fcf">38</a></sup> — which tells you how often it happens.
+					This drift is common enough to have a <abbr title="Fediverse Enhancement Proposal">FEP</abbr> for repairing it<sup><a id="cite-fep8fcf-a" href="#ref-fep8fcf">39</a></sup> — which tells you how often it happens.
 				</p>
 			</li>
 			<li>
@@ -1686,7 +1861,7 @@ obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
 			<li>
 				<p><strong>The Fediverse signs with RFC 9421, the blessed HTTP Message Signatures standard.</strong></p>
 				<p>
-					Most of it uses <code>draft-cavage-http-signatures-12</code> — an IETF Internet-Draft that <em>expired</em><sup><a id="cite-cavage-a" href="#ref-cavage">39</a></sup>.
+					Most of it uses <code>draft-cavage-http-signatures-12</code> — an IETF Internet-Draft that <em>expired</em><sup><a id="cite-cavage-a" href="#ref-cavage">40</a></sup>.
 				</p>
 				<p>
 					<abbr title="Request For Comments">RFC</abbr> 9421 is the standard that draft eventually became, published in February 2024. Adoption is partial and slow.
@@ -1696,7 +1871,7 @@ obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
 				<p><strong>The Fediverse has migrated to RFC 9421 by now.</strong></p>
 				<p>
 					It has not.
-					I went through the SWICG's own adoption tracker, which lists 71 implementations<sup><a id="cite-swicg9421-a" href="#ref-swicg9421">40</a></sup>:
+					I went through the SWICG's own adoption tracker, which lists 71 implementations<sup><a id="cite-swicg9421-a" href="#ref-swicg9421">41</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -1867,7 +2042,7 @@ Content-Digest: sha-256=:0m6Ov9HC4/h4Tut5eAkbdhVMrHnyd27/Fk78ye/yXOk=:
 				</p>
 				<p>
 					Checking that the object's origin matches the signer's origin is the single most important validation in a federating server, and it is nowhere in the Recommendation.
-					It is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-fe34<sup><a id="cite-fepfe34-a" href="#ref-fepfe34">41</a></sup> — a DRAFT.
+					It is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-fe34<sup><a id="cite-fepfe34-a" href="#ref-fepfe34">42</a></sup> — a DRAFT.
 				</p>
 			</li>
 			<li>
@@ -1980,7 +2155,7 @@ Signature: keyId="https://example.com/users/alice#main-key",
 					It survives because it solves the forwarding problem that <strong>HTTP Signatures</strong> cannot — and nothing blessed has replaced it.
 				</p>
 				<p>
-					The intended replacement is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-8b32, Object Integrity Proofs<sup><a id="cite-fep8b32-a" href="#ref-fep8b32">42</a></sup>.
+					The intended replacement is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-8b32, Object Integrity Proofs<sup><a id="cite-fep8b32-a" href="#ref-fep8b32">43</a></sup>.
 					It is a <code>DRAFT</code>.
 				</p>
 			</li>
@@ -2066,7 +2241,7 @@ mstdn.social      200
 					<strong>Mastodon</strong> puts it at <code>/actor</code>. Others put it elsewhere.
 				</p>
 				<p>
-					There is a specified way, and it is better than guessing: <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-d556, by Steve Bate, discovers a server-level actor by asking <strong>WebFinger</strong> about the server itself<sup><a id="cite-fepd556-a" href="#ref-fepd556">43</a></sup>.
+					There is a specified way, and it is better than guessing: <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-d556, by Steve Bate, discovers a server-level actor by asking <strong>WebFinger</strong> about the server itself<sup><a id="cite-fepd556-a" href="#ref-fepd556">44</a></sup>.
 				</p>
 				<figure>
 					<pre><code>
@@ -2456,7 +2631,10 @@ GET /.well-known/webfinger?resource=https://server.example/&amp;rel=self
 				<a href="#cite-m-vary-a">&#8617;</a> <a href="#cite-m-vary-b">&#8617;</a>
 			</li>
 			<li id="ref-rfc7565">P. Saint-Andre. <cite><a target="_blank" href="https://www.rfc-editor.org/rfc/rfc7565">RFC 7565: The 'acct' URI Scheme</a></cite>. IETF, May 2015.
-				<a href="#cite-rfc7565-a">&#8617;</a>
+				<a href="#cite-rfc7565-a">&#8617;</a> <a href="#cite-rfc7565-b">&#8617;</a> <a href="#cite-rfc7565-c">&#8617;</a> <a href="#cite-rfc7565-d">&#8617;</a>
+			</li>
+			<li id="ref-m-i18n"><em>Measured.</em> 30 December 2026. WebFinger queries for a userpart containing a non-ASCII character (<code>t&uuml;st</code>, encoded <code>t%C3%BCst</code>), and the same query double percent-encoded (<code>t%25C3%25BCst</code>), against <code>mastodon.social</code>, <code>misskey.io</code>, <code>libranet.de</code>, <code>community.nodebb.org</code> and <code>piefed.social</code>. Both forms returned the same status on every server. No account with that name was expected to exist, so the test establishes that these servers do not distinguish the two encodings &mdash; not that they reject non-ASCII names.
+				<a href="#cite-m-i18n-a">&#8617;</a>
 			</li>
 			<li id="ref-fep8fcf">silverpill. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/8fcf/fep-8fcf.md">FEP-8fcf: Followers collection synchronization across servers</a></cite>. Fediverse Enhancement Proposal.
 				<a href="#cite-fep8fcf-a">&#8617;</a>
