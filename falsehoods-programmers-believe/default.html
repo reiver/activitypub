@@ -915,7 +915,7 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 					It is a design choice, and other designs exist.
 				</p>
 				<p>
-					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-ef61, <q>Portable Objects</q>, gives objects server-independent identifiers rooted in a <code>did:key</code> the <em>user</em> controls — <code>ap://did:key:z6Mkr…/actor</code> with the hosting server named only as a <code>@gateway</code> parameter<sup><a id="cite-fepef61-a" href="#ref-fepef61">28</a></sup>.
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-ef61, <q>Portable Objects</q>, gives objects server-independent identifiers rooted in a <code>did:key</code> the <em>user</em> controls — <code>ap://did:key:z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2/actor</code> with the hosting server named only as a <code>@gateway</code> parameter<sup><a id="cite-fepef61-a" href="#ref-fepef61">28</a></sup>.
 					Under that model the signature follows the user rather than the host.
 				</p>
 				<p>
@@ -994,22 +994,22 @@ acct:alice@example.com    ← the acct URI (RFC 7565)
 				</p>
 				<figure>
 					<pre><code>
-                                              mailto:  Content-Type       CORS
-mastodon.social    mastodon/5.0.4                 404  jrd+json             no
-mstdn.social       mastodon/5.0.4                 404  jrd+json             no
-mastodon.online    mastodon/5.1.0-nightly         404  jrd+json             no
-lemmy.ml           lemmy/0.19.22                  400  jrd+json             no
-blog.kuba-orlik…   writefreely/0.13.1             500  jrd+json             no
-pixelfed.social    pixelfed                       400  application/json    yes
-framatube.org      peertube                       400  application/json    yes
-peertube.uno       peertube                       400  application/json    yes
-community.nodebb…  NodeBB/4.17.4                  400  application/json    yes
-misskey.io         misskey/2026.7.0               404  jrd+json            yes
-loops.video        loops/1.0.0-beta.15            404  jrd+json            yes
-fedia.io           mbin/1.11.2                    404  jrd+json            yes
-app.wafrn.net      wafrn/2027.01.01-DEV           404  jrd+json            yes
-libranet.de        friendica/2026.08-rc           404  jrd+json            yes
-piefed.social      piefed/1.9.10                  200  jrd+json            yes
+                                              mailto:  Content-Type      CORS
+mastodon.social       mastodon/5.0.4              404  jrd+json            no
+mstdn.social          mastodon/5.0.4              404  jrd+json            no
+mastodon.online       mastodon/5.1.0-nightly      404  jrd+json            no
+lemmy.ml              lemmy/0.19.22               400  jrd+json            no
+blog.kuba-orlik.name  writefreely/0.13.1          500  jrd+json            no
+pixelfed.social       pixelfed                    400  application/json   yes
+framatube.org         peertube                    400  application/json   yes
+peertube.uno          peertube                    400  application/json   yes
+community.nodebb.org  NodeBB/4.17.4               400  application/json   yes
+misskey.io            misskey/2026.7.0            404  jrd+json           yes
+loops.video           loops/1.0.0-beta.15         404  jrd+json           yes
+fedia.io              mbin/1.11.2                 404  jrd+json           yes
+app.wafrn.net         wafrn/2027.01.01-DEV        404  jrd+json           yes
+libranet.de           friendica/2026.08-rc        404  jrd+json           yes
+piefed.social         piefed/1.9.10               200  jrd+json           yes
 					</code></pre>
 					<figcaption>
 						<abbr title="Request For Comments">RFC</abbr> 7033 wants <code>200</code> for the <code>mailto:</code> query, <code>application/jrd+json</code>, and the <abbr title="Cross-Origin Resource Sharing">CORS</abbr> header.
@@ -1990,8 +1990,13 @@ Signature: keyId="https://example.com/users/alice#main-key",
 				</p>
 				<figure>
 					<pre><code>
-mastodon.social  401  Vary: Accept, …, Cookie, Signature, Origin   private, no-store
-mstdn.social     200  Vary: Accept, …, Cookie, Origin              public,  max-age=180
+mastodon.social   401
+  Vary:          Accept, Accept-Language, Cookie, Signature, X-Requested-With, Origin
+  Cache-Control: private, no-store
+
+mstdn.social      200
+  Vary:          Accept, Accept-Language, Cookie, X-Requested-With, Origin
+  Cache-Control: max-age=180, public
 					</code></pre>
 					<figcaption>
 						Mastodon 5.0.4 both times. Authorized fetch on, and off.
