@@ -948,8 +948,254 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 	</section>
 
 	<section>
-		<h1>acct-URIs and WebFinger</h1>
+		<h1 id="webfinger">acct-URIs and WebFinger</h1>
 		<ol>
+			<li>
+				<p><strong>WebFinger is part of ActivityPub.</strong></p>
+				<p>
+					<strong>ActivityPub</strong> does not mention it.
+					<strong>WebFinger</strong> is <abbr title="Request For Comments">RFC</abbr> 7033, an <abbr title="Internet Engineering Task Force">IETF</abbr> standard from 2013 that predates <strong>ActivityPub</strong> and was written for something else<sup><a id="cite-rfc7033-a" href="#ref-rfc7033">29</a></sup>.
+				</p>
+				<p>
+					It is in the <strong>Fediverse</strong> because <strong>ActivityPub</strong> left a hole exactly where users need one.
+					<strong>ActivityPub</strong> identifies actors by <abbr title="Uniform Resource Identifier">URI</abbr>. People identify each other by <code>@user@host</code>.
+					Nothing in the Recommendation turns the second into the first.
+				</p>
+			</li>
+			<li>
+				<p><strong>An acct <abbr title="Uniform Resource Identifier">URI</abbr> starts with <code>@</code>.</strong></p>
+				<p>
+					The handle a user types starts with <code>@</code>. The <abbr title="Uniform Resource Identifier">URI</abbr> does not.
+				</p>
+				<figure>
+					<pre><code>
+@alice@example.com        ← what the user types
+acct:alice@example.com    ← the acct URI (RFC 7565)
+					</code></pre>
+				</figure>
+				<p>
+					The leading <code>@</code> is user-interface convention. Send it in a query and a correct server will not recognise the resource.
+				</p>
+			</li>
+			<li>
+				<p><strong>The <code>resource</code> parameter is an <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr>.</strong></p>
+				<p>
+					It is <em>a</em> <abbr title="Uniform Resource Identifier">URI</abbr>. <abbr title="Request For Comments">RFC</abbr> 7033 does not require any particular scheme — <code>acct:</code> is the one the <strong>Fediverse</strong> uses, but <code>https:</code>, <code>mailto:</code> and others are all legal.
+				</p>
+				<p>
+					I tested this. I sent 6 Fediverse servers a <code>mailto:</code> resource, which is a valid <strong>WebFinger</strong> query that should produce a well-formed response or a clean refusal.
+					<mark>All 6 failed the check</mark><sup><a id="cite-m-webfinger-a" href="#ref-m-webfinger">30</a></sup>.
+				</p>
+			</li>
+			<li>
+				<p><strong>A <strong>WebFinger</strong> server that answers my queries correctly is conformant.</strong></p>
+				<p>
+					I ran a 9-check conformance suite against 6 Fediverse servers in December 2026<sup><a id="cite-m-webfinger-b" href="#ref-m-webfinger">30</a></sup>.
+					<mark>None passed all 9.</mark>
+				</p>
+				<figure>
+					<pre><code>
+any URI scheme (mailto:) ....... 0 of 6 pass
+CORS header (a MUST) ........... 3 of 6 pass
+correct content type ........... 4 of 6 pass
+					</code></pre>
+					<figcaption>
+						Three of the nine checks, across six servers.
+					</figcaption>
+				</figure>
+				<p>
+					So <q>it works when my client asks</q> and <q>it is conformant</q> are different claims, and in this ecosystem the first is common and the second is rare.
+				</p>
+			</li>
+			<li>
+				<p><strong>A <strong>WebFinger</strong> response includes the <abbr title="Cross-Origin Resource Sharing">CORS</abbr> header.</strong></p>
+				<p>
+					<abbr title="Request For Comments">RFC</abbr> 7033 §5 makes it a <code>MUST</code>:
+					the server <q>MUST</q> include <code>Access-Control-Allow-Origin: *</code><sup><a id="cite-rfc7033-b" href="#ref-rfc7033">29</a></sup>.
+				</p>
+				<p>
+					<mark>3 of the 6 servers I tested omit it.</mark>
+					Which means a browser-based client cannot look those users up at all — a whole class of application is excluded by a header nobody notices is missing, because server-side clients never see the problem.
+				</p>
+			</li>
+			<li>
+				<p><strong>WebFinger returns JSON, so any JSON content type will do.</strong></p>
+				<p>
+					<abbr title="Request For Comments">RFC</abbr> 7033 specifies <code>application/jrd+json</code>.
+					<mark>2 of the 6 serve <code>application/json</code></mark> instead.
+				</p>
+				<p>
+					Which is the usual shape of this: strict parsing is correct and will lose you interoperability.
+				</p>
+			</li>
+			<li>
+				<p><strong>WebFinger discovery starts at <code>/.well-known/host-meta</code>.</strong></p>
+				<p>
+					That is the older <abbr title="Request For Comments">RFC</abbr> 6415 mechanism, and the <strong>Fediverse</strong> mostly skips it — clients go straight to <code>/.well-known/webfinger?resource=…</code>.
+				</p>
+				<p>
+					Some servers still serve <code>host-meta</code>, some redirect it, and some serve a broken one.
+					<strong>Threads</strong> redirects <code>host-meta</code> to a <code>404</code><sup><a id="cite-m-threads-a" href="#ref-m-threads">31</a></sup>.
+				</p>
+			</li>
+			<li>
+				<p><strong>WebFinger discovery is a single request.</strong></p>
+				<p>
+					Resolving a handle to something you can use takes at least 2 — <strong>WebFinger</strong>, then the actor document the <code>rel="self"</code> link points at.
+					Verifying the result properly takes a third, because of the next item.
+				</p>
+			</li>
+			<li>
+				<p><strong>If <strong>WebFinger</strong> for <code>user@host</code> returns actor X, then X's handle is <code>user@host</code>.</strong></p>
+				<p>
+					Anyone can publish a <strong>WebFinger</strong> record pointing at anybody's actor.
+					The claim only holds if the actor agrees — so you must fetch the actor and check that its own <code>preferredUsername</code> and domain match the handle you started from.
+				</p>
+				<p>
+					<strong>Mastodon</strong>'s <code>FEDERATION.md</code> requires this round-trip: each actor must <q>uniquely map back to an <code>acct:</code> URI that can be resolved via WebFinger</q><sup><a id="cite-mastofed-c" href="#ref-mastofed">2</a></sup>.
+					Skip the check and you have let any domain claim any user.
+				</p>
+			</li>
+			<li>
+				<p><strong>The <code>subject</code> in the <abbr title="JSON Resource Descriptor">JRD</abbr> is the resource I asked for.</strong></p>
+				<p>
+					<abbr title="Request For Comments">RFC</abbr> 7033 permits the server to answer with a <em>different</em> subject — that is how aliases and redirects work.
+					The response also carries <code>aliases</code>, which may contain the form you asked about while <code>subject</code> holds the canonical one.
+				</p>
+				<p>
+					So compare against <code>subject</code> <em>and</em> <code>aliases</code>, and expect the canonical form to differ from your query.
+				</p>
+			</li>
+			<li>
+				<p><strong>A <abbr title="JSON Resource Descriptor">JRD</abbr> <code>subject</code> is on the domain I queried.</strong></p>
+				<p>
+					It need not be, and this is how handle delegation works: a small domain answers <strong>WebFinger</strong> with a subject on the server that actually hosts the account.
+					Which is also how a hostile domain claims someone else's user, if you do not do the round-trip check above.
+				</p>
+			</li>
+			<li>
+				<p><strong>Passing <code>rel=self</code> gets me only the <code>self</code> link.</strong></p>
+				<p>
+					<abbr title="Request For Comments">RFC</abbr> 7033 says the server <em>may</em> honour <code>rel</code> filtering, and may ignore it entirely.
+					So you must filter the response yourself regardless, and you cannot treat a filtered query as having reduced the response.
+				</p>
+			</li>
+			<li>
+				<p><strong>There is one <code>rel="self"</code> link.</strong></p>
+				<p>
+					The <abbr title="World Wide Web Consortium">W3C</abbr> <abbr title="Social Web Incubator Community Group">SWICG</abbr>'s own <strong>WebFinger</strong> report says publishers <q>SHOULD include only one such link</q>, and warns that some do not<sup><a id="cite-swicgwf-a" href="#ref-swicgwf">32</a></sup>.
+				</p>
+				<p>
+					I found one while checking something else. <strong>Bridgy Fed</strong> returns 2 <code>self</code> links that differ only by <code>type</code><sup><a id="cite-m-bridgy-a" href="#ref-m-bridgy">33</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+{"rel":"self","type":"application/ld+json; profile=\"...activitystreams\"",
+ "href":"https://bsky.brid.gy/ap/did:plc:3ljmtyyjqcjee2kpewgsifvb"},
+{"rel":"self","type":"application/activity+json",
+ "href":"https://bsky.brid.gy/ap/did:plc:3ljmtyyjqcjee2kpewgsifvb"}
+					</code></pre>
+				</figure>
+				<p>
+					Here both point at the same actor, so taking either works.
+					Nothing guarantees that in general.
+				</p>
+			</li>
+			<li>
+				<p><strong>Every member of a <abbr title="JSON Resource Descriptor">JRD</abbr> is defined by <abbr title="Request For Comments">RFC</abbr> 7033.</strong></p>
+				<p>
+					The same <strong>Bridgy Fed</strong> response carries 3 link relations <abbr title="Request For Comments">RFC</abbr> 7033 does not define — <code>canonical_uri</code>, <code>inbox</code> and <code>sharedInbox</code> — and 3 <code>profile-page</code> links, 2 of which are test values (<code>asdf.com</code>, <code>example.com</code>)<sup><a id="cite-m-bridgy-b" href="#ref-m-bridgy">33</a></sup>.
+				</p>
+				<p>
+					<abbr title="Request For Comments">RFC</abbr> 7033 §4.4.4 says that where links share a <code>rel</code>, the first indicates the preferred one.
+					So a consumer taking the first <code>profile-page</code> here gets <code>bsky.app</code>, and one taking the last gets <code>example.com</code>.
+				</p>
+			</li>
+			<li>
+				<p><strong>A <abbr title="JSON Resource Descriptor">JRD</abbr> link always has an <code>href</code>.</strong></p>
+				<p>
+					It is optional. A link object may carry only <code>rel</code> and <code>type</code>, or carry <code>titles</code> and <code>properties</code> instead.
+					Dereferencing without checking is a null-pointer bug waiting on someone else's deployment.
+				</p>
+			</li>
+			<li>
+				<p><strong>A <strong>WebFinger</strong> response is the same for everyone who asks.</strong></p>
+				<p>
+					It is generated per request, and servers vary it — by whether the asker is authenticated, by blocks, by whether the account is discoverable.
+					Cache it as a per-asker result, not a global fact.
+				</p>
+			</li>
+			<li>
+				<p><strong>Every actor has a <strong>WebFinger</strong> address.</strong></p>
+				<p>
+					Nothing requires one.
+					Group actors, service actors, relay actors and instance actors frequently have none — and an actor that exists only as a <abbr title="Uniform Resource Identifier">URI</abbr> is perfectly valid <strong>ActivityPub</strong>.
+				</p>
+				<p>
+					So <code>@user@host</code> is not a universal address for <strong>ActivityPub</strong> actors. It is a convention that covers most human accounts.
+				</p>
+			</li>
+			<li>
+				<p><strong>A handle's domain is where the actor lives.</strong></p>
+				<p>
+					The domain in the handle is where you <em>ask</em>. The actor can be served from anywhere.
+					<strong>Bridgy Fed</strong> answers for <code>@snarfed.bsky.social@bsky.brid.gy</code> with an actor whose id is <code>https://bsky.brid.gy/ap/did:plc:3ljmtyyjqcjee2kpewgsifvb</code><sup><a id="cite-m-bridgy-c" href="#ref-m-bridgy">33</a></sup> — a different path shape, keyed by a <abbr title="Decentralized Identifier">DID</abbr> from another network entirely.
+				</p>
+			</li>
+			<li>
+				<p><strong>An <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> can have a port, a path, or a query.</strong></p>
+				<p>
+					<abbr title="Request For Comments">RFC</abbr> 7565 allows none of them.
+					An <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> is a userpart, an <code>@</code>, and a host. Nothing else<sup><a id="cite-rfc7565-a" href="#ref-rfc7565">34</a></sup>.
+				</p>
+			</li>
+			<li>
+				<p><strong><code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr>s are case-insensitive.</strong></p>
+				<p>
+					The host half is case-insensitive, as hosts always are. The userpart is <em>not</em>.
+				</p>
+				<p>
+					So <code>acct:Alice@example.com</code> and <code>acct:alice@example.com</code> are different <abbr title="Uniform Resource Identifier">URI</abbr>s — while <code>acct:alice@EXAMPLE.com</code> and <code>acct:alice@example.com</code> are the same one.
+					Most implementations lowercase the whole thing, which is wrong but rarely bites because most usernames are already lowercase.
+				</p>
+			</li>
+			<li>
+				<p><strong>A <code>preferredUsername</code> is unique on a domain.</strong></p>
+				<p>
+					Nothing enforces it in the protocol.
+					A server may reuse a username after an account is deleted, which means the same handle can resolve to a different actor over time — and your stored copy will not notice.
+				</p>
+				<p>
+					Key on the actor <code>id</code>, never on the handle.
+				</p>
+			</li>
+			<li>
+				<p><strong>A <code>preferredUsername</code> is short.</strong></p>
+				<p>
+					No specification bounds it.
+					<strong>Mastodon</strong> rejects one over 2048 characters — a number that appears nowhere in any standard, which you will discover by having an actor rejected<sup><a id="cite-mastoap-b" href="#ref-mastoap">22</a></sup>.
+				</p>
+			</li>
+			<li>
+				<p><strong>The limits on handles are in the standards.</strong></p>
+				<p>
+					They are in implementations, undocumented, and they differ.
+					<strong>Mastodon</strong>'s 30-character username limit, its 2048-character <code>preferredUsername</code> ceiling, and its 1 MB activity limit are all local policy.
+				</p>
+				<p>
+					Treat every limit as unknown, and every rejection as unexplained.
+				</p>
+			</li>
+			<li>
+				<p><strong>WebFinger is optional, so it does not affect my security.</strong></p>
+				<p>
+					It is the step that decides <em>which actor</em> a human-typed name resolves to.
+					Everything downstream — signature verification, authorisation, display — is about an actor you selected using <strong>WebFinger</strong>.
+				</p>
+				<p>
+					A flaw there does not break the cryptography. It points the cryptography at the wrong subject, which is worse, because everything afterwards succeeds.
+				</p>
+			</li>
 		</ol>
 	</section>
 
@@ -1067,7 +1313,7 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 					A <code>Follow</code> that was accepted but whose <code>Accept</code> never arrived leaves one server thinking the follow succeeded and the other thinking it did not.
 				</p>
 				<p>
-					This drift is common enough to have a <abbr title="Fediverse Enhancement Proposal">FEP</abbr> for repairing it<sup><a id="cite-fep8fcf-a" href="#ref-fep8fcf">29</a></sup> — which tells you how often it happens.
+					This drift is common enough to have a <abbr title="Fediverse Enhancement Proposal">FEP</abbr> for repairing it<sup><a id="cite-fep8fcf-a" href="#ref-fep8fcf">35</a></sup> — which tells you how often it happens.
 				</p>
 			</li>
 			<li>
@@ -1338,7 +1584,7 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 			<li>
 				<p><strong>The Fediverse signs with RFC 9421, the blessed HTTP Message Signatures standard.</strong></p>
 				<p>
-					Most of it uses <code>draft-cavage-http-signatures-12</code> — an IETF Internet-Draft that <em>expired</em><sup><a id="cite-cavage-a" href="#ref-cavage">30</a></sup>.
+					Most of it uses <code>draft-cavage-http-signatures-12</code> — an IETF Internet-Draft that <em>expired</em><sup><a id="cite-cavage-a" href="#ref-cavage">36</a></sup>.
 				</p>
 				<p>
 					<abbr title="Request For Comments">RFC</abbr> 9421 is the standard that draft eventually became, published in February 2024. Adoption is partial and slow.
@@ -1348,7 +1594,7 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 				<p><strong>The Fediverse has migrated to RFC 9421 by now.</strong></p>
 				<p>
 					It has not.
-					I went through the SWICG's own adoption tracker, which lists 71 implementations<sup><a id="cite-swicg9421-a" href="#ref-swicg9421">31</a></sup>:
+					I went through the SWICG's own adoption tracker, which lists 71 implementations<sup><a id="cite-swicg9421-a" href="#ref-swicg9421">37</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -1519,7 +1765,7 @@ Content-Digest: sha-256=:0m6Ov9HC4/h4Tut5eAkbdhVMrHnyd27/Fk78ye/yXOk=:
 				</p>
 				<p>
 					Checking that the object's origin matches the signer's origin is the single most important validation in a federating server, and it is nowhere in the Recommendation.
-					It is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-fe34<sup><a id="cite-fepfe34-a" href="#ref-fepfe34">32</a></sup> — a DRAFT.
+					It is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-fe34<sup><a id="cite-fepfe34-a" href="#ref-fepfe34">38</a></sup> — a DRAFT.
 				</p>
 			</li>
 			<li>
@@ -1632,7 +1878,7 @@ Signature: keyId="https://example.com/users/alice#main-key",
 					It survives because it solves the forwarding problem that <strong>HTTP Signatures</strong> cannot — and nothing blessed has replaced it.
 				</p>
 				<p>
-					The intended replacement is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-8b32, Object Integrity Proofs<sup><a id="cite-fep8b32-a" href="#ref-fep8b32">33</a></sup>.
+					The intended replacement is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-8b32, Object Integrity Proofs<sup><a id="cite-fep8b32-a" href="#ref-fep8b32">39</a></sup>.
 					It is a <code>DRAFT</code>.
 				</p>
 			</li>
@@ -1785,7 +2031,7 @@ Signature: keyId="https://example.com/users/alice#main-key",
 				<a href="#cite-ap-a">&#8617;</a> <a href="#cite-ap-b">&#8617;</a> <a href="#cite-ap-c">&#8617;</a> <a href="#cite-ap-d">&#8617;</a> <a href="#cite-ap-e">&#8617;</a> <a href="#cite-ap-f">&#8617;</a> <a href="#cite-ap-g">&#8617;</a> <a href="#cite-ap-h">&#8617;</a> <a href="#cite-ap-i">&#8617;</a> <a href="#cite-ap-j">&#8617;</a> <a href="#cite-ap-k">&#8617;</a> <a href="#cite-ap-l">&#8617;</a> <a href="#cite-ap-m">&#8617;</a> <a href="#cite-ap-n">&#8617;</a> <a href="#cite-ap-o">&#8617;</a> <a href="#cite-ap-p">&#8617;</a> <a href="#cite-ap-q">&#8617;</a> <a href="#cite-ap-r">&#8617;</a>
 			</li>
 			<li id="ref-mastofed">Mastodon. <cite><a target="_blank" href="https://github.com/mastodon/mastodon/blob/main/FEDERATION.md">FEDERATION.md</a></cite>.
-				<a href="#cite-mastofed-a">&#8617;</a> <a href="#cite-mastofed-b">&#8617;</a>
+				<a href="#cite-mastofed-a">&#8617;</a> <a href="#cite-mastofed-b">&#8617;</a> <a href="#cite-mastofed-c">&#8617;</a>
 			</li>
 			<li id="ref-m-top100"><em>Measured.</em> The 100 largest Fediverse servers by account count, December 2026; software identified from each server's NodeInfo.
 				<a href="#cite-m-top100-a">&#8617;</a>
@@ -1845,7 +2091,7 @@ Signature: keyId="https://example.com/users/alice#main-key",
 				<a href="#cite-nodebb-a">&#8617;</a>
 			</li>
 			<li id="ref-mastoap">Mastodon. <cite><a target="_blank" href="https://docs.joinmastodon.org/spec/activitypub/">ActivityPub — Mastodon documentation</a></cite>.
-				<a href="#cite-mastoap-a">&#8617;</a>
+				<a href="#cite-mastoap-a">&#8617;</a> <a href="#cite-mastoap-b">&#8617;</a>
 			</li>
 			<li id="ref-m-authfetch"><em>Measured.</em> December 2026. Unauthenticated <code>GET</code> of an actor, <code>Accept: application/activity+json</code>, against each of the 52 Mastodon servers in that top 100.
 				<a href="#cite-m-authfetch-a">&#8617;</a> <a href="#cite-m-authfetch-b">&#8617;</a>
@@ -1864,6 +2110,24 @@ Signature: keyId="https://example.com/users/alice#main-key",
 			</li>
 			<li id="ref-fep521a">silverpill. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/521a/fep-521a.md">FEP-521a: Representing actor's public keys</a></cite>. Fediverse Enhancement Proposal, FINAL (14 June 2025).
 				<a href="#cite-fep521a-a">&#8617;</a>
+			</li>
+			<li id="ref-rfc7033">P. Jones, G. Salgueiro, M. Jones, J. Smarr. <cite><a target="_blank" href="https://www.rfc-editor.org/rfc/rfc7033">RFC 7033: WebFinger</a></cite>. IETF, September 2013.
+				<a href="#cite-rfc7033-a">&#8617;</a> <a href="#cite-rfc7033-b">&#8617;</a>
+			</li>
+			<li id="ref-m-webfinger"><em>Measured.</em> December 2026. A nine-check WebFinger conformance suite run against six Fediverse servers; no server passed all nine.
+				<a href="#cite-m-webfinger-a">&#8617;</a> <a href="#cite-m-webfinger-b">&#8617;</a>
+			</li>
+			<li id="ref-m-threads"><em>Measured.</em> December 2026. WebFinger, host-meta, NodeInfo and actor fetches against <code>threads.net</code>.
+				<a href="#cite-m-threads-a">&#8617;</a>
+			</li>
+			<li id="ref-swicgwf">W3C Social Web Incubator Community Group. <cite>WebFinger and ActivityPub</cite>. Non-normative report.
+				<a href="#cite-swicgwf-a">&#8617;</a>
+			</li>
+			<li id="ref-m-bridgy"><em>Measured.</em> December 2026. WebFinger and actor fetches against Bridgy Fed (<code>bsky.brid.gy</code>, <code>fed.brid.gy</code>).
+				<a href="#cite-m-bridgy-a">&#8617;</a> <a href="#cite-m-bridgy-b">&#8617;</a> <a href="#cite-m-bridgy-c">&#8617;</a>
+			</li>
+			<li id="ref-rfc7565">P. Saint-Andre. <cite><a target="_blank" href="https://www.rfc-editor.org/rfc/rfc7565">RFC 7565: The 'acct' URI Scheme</a></cite>. IETF, May 2015.
+				<a href="#cite-rfc7565-a">&#8617;</a>
 			</li>
 			<li id="ref-fep8fcf">silverpill. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/8fcf/fep-8fcf.md">FEP-8fcf: Followers collection synchronization across servers</a></cite>. Fediverse Enhancement Proposal.
 				<a href="#cite-fep8fcf-a">&#8617;</a>
