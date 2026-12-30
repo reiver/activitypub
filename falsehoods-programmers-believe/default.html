@@ -241,8 +241,454 @@
 	</section>
 
 	<section>
-		<h1><abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr></h1>
+		<h1 id="json-ld">JSON-LD</h1>
 		<ol>
+			<li>
+				<p><strong><code>@context</code> is required.</strong></p>
+				<p>
+					<strong>ActivityStreams</strong> requires it.
+					<strong>ActivityPub</strong> is less clear, and a great deal of real traffic omits it or gets it wrong — which you must survive rather than reject.
+				</p>
+				<p>
+					The deeper problem is that <code>@context</code> changes what a document <em>means</em>, so a missing or altered context is not a formatting defect. It is a different document.
+				</p>
+			</li>
+			<li>
+				<p><strong>ActivityPub has its own <code>@context</code> URL.</strong></p>
+				<p>
+					It does not.
+					The context everyone uses is <code>https://www.w3.org/ns/activitystreams</code> — the <strong>ActivityStreams</strong> one.
+				</p>
+				<p>
+					There is no ActivityPub context document, which is why <code>inbox</code>, <code>outbox</code>, <code>followers</code>, <code>following</code> and <code>liked</code> — all ActivityPub's own properties — are defined in the <em>ActivityStreams</em> context, several of them mapped outside the ActivityStreams namespace entirely<sup><a id="cite-ascontext-a" href="#ref-ascontext">10</a></sup>.
+				</p>
+				<p>
+					<strong>ActivityPub</strong> 1.1 still refers to <q>the ActivityPub context</q>. There is no such thing.
+				</p>
+			</li>
+			<li>
+				<p><strong>A <code>@context</code> URL is something you fetch.</strong></p>
+				<p>
+					If you fetch it at runtime you have added a remote dependency to the parsing of every document, and handed whoever controls that <abbr title="Uniform Resource Locator">URL</abbr> the ability to change how your server reads its traffic.
+				</p>
+				<p>
+					The usual practice is to ship the context as a local file, and to refuse to fetch any other.
+					So the <abbr title="Uniform Resource Locator">URL</abbr> in <code>@context</code> is, in practice, an <em>identifier</em> that is compared as a string — not a location that is retrieved.
+				</p>
+			</li>
+			<li>
+				<p><strong>So the context loader is a parsing detail.</strong></p>
+				<p>
+					It is a security boundary.
+					An unrestricted loader will fetch whatever a hostile document names — including <code>http://169.254.169.254/</code> and anything else inside your network<sup><a id="cite-fedifyhard-a" href="#ref-fedifyhard">11</a></sup>. <em>Via Fedify.</em>
+				</p>
+				<p>
+					And a restricted loader has the opposite problem: a document naming a context you do not have cannot be processed correctly, and you have to decide between rejecting it and reading it wrong.
+				</p>
+			</li>
+			<li>
+				<p><strong>JSON-LD processing is bounded work.</strong></p>
+				<p>
+					Expansion can grow a document, nested contexts can chain, and a malicious document can be built to make a processor do far more work than its size suggests.
+					Treat it as untrusted input with limits, not as parsing.
+				</p>
+			</li>
+			<li>
+				<p><strong>ActivityPub uses JSON-LD 1.1.</strong></p>
+				<p>
+					<strong>ActivityStreams</strong> §2.1 pins the <em>1.0</em> algorithms — it requires output <q>consistent with what would be produced by the standard JSON-LD 1.0 Processing Algorithms and API Compaction Algorithm</q><sup><a id="cite-as2core-a" href="#ref-as2core">12</a></sup>.
+				</p>
+				<p>
+					<abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> 1.1 has been a Recommendation since 2020.
+					So the specifications name a feature set that current libraries have moved past, and the library you reach for will default to 1.1.
+				</p>
+			</li>
+			<li>
+				<p><strong><code>@context</code> and <code>context</code> are related.</strong></p>
+				<p>
+					They are unrelated.
+					One is a <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> keyword; the other is an ordinary <strong>ActivityStreams</strong> property<sup><a id="cite-as2vocab-a" href="#ref-as2vocab">13</a></sup>.
+					And they will appear in the same document.
+				</p>
+				<figure>
+					<pre><code>
+{
+  "@context": "https://www.w3.org/ns/activitystreams",
+  "type":      "Note",
+  "id":        "https://example.com/notes/2",
+  "content":   "I agree.",
+  "inReplyTo": "https://example.com/notes/1",
+  "context":   "https://example.com/conversations/42"
+}
+					</code></pre>
+					<figcaption>
+						<code>@context</code> says which vocabulary to read this document with.
+						<code>context</code> says which conversation the note belongs to.
+					</figcaption>
+				</figure>
+				<p>
+					Expanding that document shows how little they have to do with each other<sup><a id="cite-m-jsonld-a" href="#ref-m-jsonld">14</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+[{
+  "@id":   "https://example.com/notes/2",
+  "@type": ["https://www.w3.org/ns/activitystreams#Note"],
+
+  "https://www.w3.org/ns/activitystreams#content":   [{"@value":"I agree."}],
+  "https://www.w3.org/ns/activitystreams#inReplyTo": [{"@id":"https://example.com/notes/1"}],
+  "https://www.w3.org/ns/activitystreams#context":   [{"@id":"https://example.com/conversations/42"}]
+}]
+					</code></pre>
+					<figcaption>
+						<code>@context</code> is gone — it was consumed to do the expanding.
+						<code>context</code> is still there, as <code>as:context</code>, like any other property.
+					</figcaption>
+				</figure>
+				<p>
+					I.e., <code>@context</code> is an instruction to the processor, and it does not survive processing.
+					<code>context</code> is data, and it does.
+				</p>
+				<p>
+					Which makes a practical difference: <code>inReplyTo</code> says what this note is a reply <em>to</em>, and <code>context</code> says what larger thing it is <em>part of</em>.
+					A reply has both, and they point at different objects.
+				</p>
+			</li>
+			<li>
+				<p><strong>An unknown property is dropped by a JSON-LD processor.</strong></p>
+				<p>
+					This is what the <strong>ActivityStreams</strong> specification itself implies, and it is not what happens.
+				</p>
+				<p>
+					I expanded a document with an undefined <code>sensitive</code> property<sup><a id="cite-m-jsonld-b" href="#ref-m-jsonld">14</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+{"@context":"https://www.w3.org/ns/activitystreams",
+ "type":"Note","sensitive":true}
+
+  ↓ expand
+
+{"_:sensitive":[{"@value":true}],
+ "@type":["https://www.w3.org/ns/activitystreams#Note"]}
+					</code></pre>
+					<figcaption>
+						An undefined term becomes a blank node. It is not dropped.
+					</figcaption>
+				</figure>
+				<p>
+					The normative context sets <code>"@vocab": "_:"</code>, which maps anything undefined into the blank-node namespace.
+					So unknown properties <em>survive</em> — under mangled names.
+				</p>
+			</li>
+			<li>
+				<p><strong>Then declaring my extension in <code>@context</code> makes it survive properly.</strong></p>
+				<p>
+					Declaring it changes what happens, but not in the direction you want.
+					A <em>declared</em> term expands to a full <abbr title="Internationalized Resource Identifier">IRI</abbr>; an <em>undeclared</em> one stays a blank node<sup><a id="cite-m-jsonld-c" href="#ref-m-jsonld">14</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+"foo" declared as https://example.com/ns#foo
+"bar" not declared
+
+  ↓ expand
+
+"https://example.com/ns#foo": [{"@value":1}]
+"_:bar":                      [{"@value":2}]
+					</code></pre>
+					<figcaption>
+						Declared and undeclared extension terms, after expansion.
+					</figcaption>
+				</figure>
+				<p>
+					Which means the receiver sees a different property name depending on whether it holds your context.
+					Two servers that agree on the feature still disagree on the name.
+				</p>
+			</li>
+			<li>
+				<p><strong>Aliasing a term in my <code>@context</code> is harmless — it is just a rename.</strong></p>
+				<p>
+					An alias changes the predicate, and therefore the meaning.
+					<code>inbox</code> in the normative context is <code>ldp:inbox</code>, from the Linked Data Platform vocabulary — <em>not</em> <code>as:inbox</code>, which is a different property that nothing will read as your inbox<sup><a id="cite-ascontext-b" href="#ref-ascontext">10</a></sup>.
+				</p>
+				<p>
+					trwnh calls the general practice <q>namesquatting</q>: <q>whoever is first to using a term can prevent others from using it without consequences</q><sup><a id="cite-sh4534-b" href="#ref-sh4534">5</a></sup>.
+				</p>
+			</li>
+			<li>
+				<p><strong>ActivityStreams uses <code>schema.org</code>.</strong></p>
+				<p>
+					Some implementations use something that looks like it.
+					<strong>Mastodon</strong>'s context declares <code>"schema": "http://schema.org#"</code>.
+				</p>
+				<p>
+					The real schema.org namespace is <code>https://schema.org/</code> — different scheme, different trailing character.
+					So <code>schema:value</code> in a Mastodon document is <code>http://schema.org#value</code>, which is not a schema.org term at all.
+				</p>
+				<p>
+					I checked the 7 implementations that publish such a context. <mark>0 of 7 spell it the way schema.org does</mark><sup><a id="cite-m-schemaorg-a" href="#ref-m-schemaorg">15</a></sup>.
+					The misspelling is now the interoperable choice, and fixing it would break things.
+				</p>
+			</li>
+			<li>
+				<p><strong><code>type</code> is a string.</strong></p>
+				<p>
+					Usually it is. It is permitted to be an array, and that is ordinary <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr>.
+				</p>
+				<p>
+					trwnh, on what actually goes wrong:
+					<q>some fedi implementations will get confused because they only check the first type… because they completely panic when they see <code>type</code> as an array, even though this is a perfectly normal thing to do</q><sup><a id="cite-sh4534-c" href="#ref-sh4534">5</a></sup>.
+				</p>
+				<p>
+					So you must accept both an array and a string, and — because others cannot — you should emit a single string.
+				</p>
+			</li>
+			<li>
+				<p><strong>A single value may be written as a one-element array, since they are equivalent.</strong></p>
+				<p>
+					They are equivalent to a <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processor, and not to the <abbr title="JavaScript Object Notation">JSON</abbr> parsers most implementations actually use.
+				</p>
+				<p>
+					And a round-trip does not preserve what you wrote<sup><a id="cite-m-jsonld-d" href="#ref-m-jsonld">14</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+{"tag": [ {"type":"Mention"} ],   ← one-element array
+ "to":  [ ],                      ← empty array
+ "cc":  null }                    ← null
+
+  ↓ expand, then compact
+
+{"tag":  {"type":"Mention"},      ← array collapsed to a bare object
+ "to":   [] }                     ← empty array survives
+                                  ← null vanished entirely
+					</code></pre>
+					<figcaption>
+						What a round-trip does to arrays and nulls.
+					</figcaption>
+				</figure>
+				<p>
+					So code that does <code>doc["tag"][0]</code> breaks on a document that has merely been through a conformant processor.
+					Always accept both shapes — the bare value and the one-element array — and emit the bare value.
+				</p>
+			</li>
+			<li>
+				<p><strong>An <code>"attachment": []</code> is harmless.</strong></p>
+				<p>
+					An empty array survives processing, as above — but an empty array and an absent property are different documents to a <abbr title="JavaScript Object Notation">JSON</abbr> parser, and implementations differ on which they treat as <q>no attachments</q>.
+				</p>
+			</li>
+			<li>
+				<p><strong>An ActivityStreams array is ordered.</strong></p>
+				<p>
+					In <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr>, an array is an unordered <em>set</em> unless the context says otherwise.
+					The one that is ordered is <code>orderedItems</code>, which the context declares <code>"@container": "@list"</code>.
+				</p>
+				<p>
+					And this has a consequence nobody expects. <code>items</code> and <code>orderedItems</code> are <em>the same predicate</em> — both <code>as:items</code> — but they handle duplicates differently<sup><a id="cite-m-jsonld-e" href="#ref-m-jsonld">14</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+["a","b","a"]  as items         →  2 triples   (duplicate dropped — it is a set)
+["a","b","a"]  as orderedItems  →  3 list nodes (duplicate kept — it is a list)
+					</code></pre>
+					<figcaption>
+						The same three values, under the two property names.
+					</figcaption>
+				</figure>
+				<p>
+					So converting a collection from one to the other can silently lose an item.
+				</p>
+			</li>
+			<li>
+				<p><strong>A JSON-LD round-trip is lossless.</strong></p>
+				<p>
+					I took 8 <strong>ActivityPub</strong> documents captured from live servers and put each through expansion and compaction against the normative context.
+					<mark>0 of the 8 came back unchanged.</mark>
+					<code>publicKey</code> was renamed in all 7 that had one<sup><a id="cite-m-roundtrip-a" href="#ref-m-roundtrip">16</a></sup>.
+				</p>
+				<p>
+					This is the single most consequential fact in this section, because it means the document you verified a signature over and the document you process are not the same document — which is the subject of its own falsehood under <a href="#security">Security</a>.
+				</p>
+			</li>
+			<li>
+				<p><strong><code>"closed": true</code> means the poll is closed.</strong></p>
+				<p>
+					<code>closed</code> is declared in the context as an <code>xsd:dateTime</code>.
+					Give it a boolean and a processor types the boolean as a date<sup><a id="cite-m-jsonld-f" href="#ref-m-jsonld">14</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+{"closed": true}
+
+  ↓ expand
+
+{"as:closed": [{"@value": true,
+                "@type": "http://www.w3.org/2001/XMLSchema#dateTime"}]}
+					</code></pre>
+					<figcaption>
+						A boolean, typed as a dateTime. No error is raised.
+					</figcaption>
+				</figure>
+				<p>
+					No error is raised. The document is simply wrong in a way nothing reports.
+				</p>
+			</li>
+			<li>
+				<p><strong><code>"id": null</code> is fine — it just means no id.</strong></p>
+				<p>
+					It is a syntax error.
+					A conformant processor throws<sup><a id="cite-m-jsonld-g" href="#ref-m-jsonld">14</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+jsonld.expand({"@context": "...", "id": null})
+
+  ↓
+
+Error: Invalid JSON-LD syntax; "@id" value must a string.
+					</code></pre>
+				</figure>
+				<p>
+					The 2018 Recommendation permitted it. <strong>ActivityPub</strong> 1.1 retracts it, and classes the retraction as conformance-affecting<sup><a id="cite-ap11log-b" href="#ref-ap11log">8</a></sup>.
+				</p>
+			</li>
+			<li>
+				<p><strong>ActivityStreams is RDF, so I can merge two documents into one graph.</strong></p>
+				<p>
+					Merging is exactly where the blank nodes from earlier bite.
+					Every undefined property became <code>_:something</code>, and blank-node identifiers are <em>local to a document</em>.
+					Merge two documents and their blank nodes either collide or multiply, depending on your processor.
+				</p>
+			</li>
+			<li>
+				<p><strong>A <abbr title="Compact Uniform Resource Identifier">CURIE</abbr> may be used anywhere an <abbr title="Internationalized Resource Identifier">IRI</abbr> may be used.</strong></p>
+				<p>
+					Some background first, because this one needs it.
+				</p>
+				<p>
+					Linked data identifies everything — every type, every property, every value — with a full <abbr title="Internationalized Resource Identifier">IRI</abbr>.
+					That is unambiguous and unreadable.
+					A document that says <code>https://www.w3.org/ns/activitystreams#Note</code> 40 times is mostly boilerplate.
+				</p>
+				<p>
+					The fix is older than linked data: bind a short <em>prefix</em> to a long namespace once, then write the short form everywhere else.
+					<abbr title="eXtensible Markup Language">XML</abbr> did it with <code>xmlns:ex="http://example.org/"</code> and then <code>ex:term</code>.
+					The <abbr title="World Wide Web Consortium">W3C</abbr> later generalised the idea, outside <abbr title="eXtensible Markup Language">XML</abbr>, under the name <strong><abbr title="Compact Uniform Resource Identifier">CURIE</abbr></strong> — a <em>Compact <abbr title="Uniform Resource Identifier">URI</abbr></em>.
+				</p>
+				<p>
+					The form is <code>prefix:reference</code>.
+					In <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> the prefix is bound in <code>@context</code>:
+				</p>
+				<figure>
+					<pre><code>
+{
+  "@context": { "ex": "http://example.org/" },
+  "type": "ex:Foo"
+}
+
+  ↓ expand
+
+"@type": ["http://example.org/Foo"]
+					</code></pre>
+					<figcaption>
+						<code>ex:Foo</code> is a Compact <abbr title="Uniform Resource Identifier">URI</abbr>. The prefix <code>ex</code> is bound once; the expansion is mechanical.
+					</figcaption>
+				</figure>
+				<p>
+					A note on the name.
+					<abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> calls these <em>compact <abbr title="Internationalized Resource Identifier">IRI</abbr>s</em>.
+					<strong>ActivityStreams</strong> §5.1 calls them <em>Compact <abbr title="Uniform Resource Identifier">URI</abbr>s</em>.
+					Most of the rest of the web calls them <abbr title="Compact Uniform Resource Identifier">CURIE</abbr>s.
+					They are the same idea, and neither <strong>ActivityStreams</strong> nor <strong>ActivityPub</strong> ever uses the word <abbr title="Compact Uniform Resource Identifier">CURIE</abbr>.
+				</p>
+				<p>
+					Now the falsehood.
+					<strong>ActivityStreams</strong> §5.1 does say it, in as many words:
+					<q>Specifically, Compact URIs can be used anywhere an IRI (or URI) value is expected.</q><sup><a id="cite-as2core-b" href="#ref-as2core">12</a></sup>
+				</p>
+				<p>
+					And then, 2 paragraphs later, the same section says the opposite:
+				</p>
+				<blockquote>
+					<p>
+						Over reliance on the Compact <abbr title="Uniform Resource Identifier">URI</abbr> form can lead to ambiguity and interoperability issues between implementations.
+						Therefore, Compact <abbr title="Uniform Resource Identifier">URI</abbr> use SHOULD be avoided in all cases other than property names and the value(s) of the <code>type</code> property.
+					</p>
+				</blockquote>
+				<p>
+					So: permitted anywhere, and <code>SHOULD</code> be avoided nearly everywhere. In one section.
+				</p>
+				<p>
+					The ambiguity it is warning about is real, and it is structural.
+					<code>as:Public</code> is indistinguishable, by shape alone, from a <abbr title="Uniform Resource Identifier">URI</abbr> whose scheme is <code>as</code>.
+					A reader that resolves prefixes sees one thing; a reader that does not sees another; and nothing in the string says which is intended.
+				</p>
+				<p>
+					Which lands on the most common value in the entire network.
+					<code>as:Public</code> appears as the value of <code>to</code> and <code>cc</code> — not a property name, not a <code>type</code> value.
+					I.e., it is precisely the case <strong>ActivityStreams</strong> says to avoid, and precisely the case <strong>ActivityPub</strong> §5.6 blesses<sup><a id="cite-ap-c" href="#ref-ap">1</a></sup>.
+				</p>
+				<p>
+					The 2 documents you are implementing contradict each other, and one of them contradicts itself first.
+				</p>
+			</li>
+			<li>
+				<p><strong>The vocabulary document and the context document agree.</strong></p>
+				<p>
+					They do not have to, and they do not.
+					The Activity Vocabulary is prose describing terms; the context is a machine-readable mapping. Terms appear in one and not the other, and where both describe a term they can describe it differently.
+				</p>
+				<p>
+					The context is the one that changes what your processor does.
+				</p>
+			</li>
+			<li>
+				<p><strong>Asking for JSON-LD gets me JSON-LD.</strong></p>
+				<p>
+					Not reliably.
+					I asked <strong>Mastodon</strong> for an actor with an ordinary preference-weighted header<sup><a id="cite-m-qvalue-a" href="#ref-m-qvalue">17</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+Accept: application/ld+json                        →  200, the actor
+Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
+					</code></pre>
+					<figcaption>
+						The same resource, with and without q-values.
+					</figcaption>
+				</figure>
+				<p>
+					Expressing a preference is what <code>q</code> values are <em>for</em>.
+					Using them correctly gets you the human page instead of the <abbr title="Application Programming Interface">API</abbr>.
+				</p>
+			</li>
+			<li>
+				<p><strong>JSON-LD gives you interoperability.</strong></p>
+				<p>
+					It gives you a way to <em>name</em> things unambiguously. It does not make two implementations agree about what those names mean, or process them the same way.
+				</p>
+				<p>
+					nutomic, who maintains <strong>Lemmy</strong>:
+					<q>Based on my experience developing Lemmy, there is absolutely zero benefit to JSON-LD.</q><sup><a id="cite-sh4534-d" href="#ref-sh4534">5</a></sup>
+				</p>
+				<p>
+					And trwnh, from the other direction, on implementations that check whether the ActivityStreams <abbr title="Uniform Resource Locator">URL</abbr> is present in <code>@context</code>:
+					<q>JSON-LD and @context is more of a cargo cult than something they actually understand</q><sup><a id="cite-sh4534-e" href="#ref-sh4534">5</a></sup>.
+				</p>
+			</li>
+			<li>
+				<p><strong>So dropping JSON-LD would simplify things.</strong></p>
+				<p>
+					It would simplify new implementations and break existing ones.
+					The documents on the wire are already shaped by <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> — the aliases, the <code>as:</code> prefixes, the blank-node survivals — and most implementations read them with plain <abbr title="JavaScript Object Notation">JSON</abbr> parsers anyway.
+				</p>
+				<p>
+					I.e., much of the network already does not use <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr>, and is shaped by it regardless.
+					Removing it from the specification would not remove it from the data.
+				</p>
+			</li>
 		</ol>
 	</section>
 
@@ -255,11 +701,11 @@
 				<p>
 					The <strong>ActivityPub</strong> specification says they do.
 					From §5.6:
-					<q>Compacting an ActivityStreams object using the ActivityStreams <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> context might result in <code>https://www.w3.org/ns/activitystreams#Public</code> being represented as simply <code>Public</code> or <code>as:Public</code> which are valid representations of the Public collection.</q><sup><a id="cite-ap-c" href="#ref-ap">1</a></sup>
+					<q>Compacting an ActivityStreams object using the ActivityStreams <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> context might result in <code>https://www.w3.org/ns/activitystreams#Public</code> being represented as simply <code>Public</code> or <code>as:Public</code> which are valid representations of the Public collection.</q><sup><a id="cite-ap-d" href="#ref-ap">1</a></sup>
 				</p>
 				<p>
 					That is not what a <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processor does.
-					I ran all 3 through the normative context (December 2026)<sup><a id="cite-m-jsonld-a" href="#ref-m-jsonld">10</a></sup>:
+					I ran all 3 through the normative context (December 2026)<sup><a id="cite-m-jsonld-h" href="#ref-m-jsonld">14</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -274,7 +720,7 @@
 				</p>
 				<p>
 					The reason is in the context.
-					<code>to</code> and <code>cc</code> are declared <code>"@type": "@id"</code> — an <abbr title="Internationalized Resource Identifier">IRI</abbr> reference — and not <code>"@type": "@vocab"</code>, which is what would make a bare vocabulary term resolve.<sup><a id="cite-ascontext-a" href="#ref-ascontext">11</a></sup>
+					<code>to</code> and <code>cc</code> are declared <code>"@type": "@id"</code> — an <abbr title="Internationalized Resource Identifier">IRI</abbr> reference — and not <code>"@type": "@vocab"</code>, which is what would make a bare vocabulary term resolve.<sup><a id="cite-ascontext-c" href="#ref-ascontext">10</a></sup>
 					<strong>ActivityPub</strong> 1.1 keeps the sentence anyway.
 				</p>
 			</li>
@@ -286,7 +732,7 @@
 				</p>
 				<p>
 					This was measured by the <em>funfedi.dev</em> support tables, which sent the same activity to 9 servers and recorded what each did.
-					<code>Public</code> was accepted by Akkoma, Mastodon, Misskey, Mitra and Sharkey — and rejected by <strong>Friendica</strong>, <strong>GoToSocial</strong>, <strong>Hollo</strong> and <strong>Pleroma</strong>.<sup><a id="cite-funfedi-a" href="#ref-funfedi">12</a></sup>
+					<code>Public</code> was accepted by Akkoma, Mastodon, Misskey, Mitra and Sharkey — and rejected by <strong>Friendica</strong>, <strong>GoToSocial</strong>, <strong>Hollo</strong> and <strong>Pleroma</strong>.<sup><a id="cite-funfedi-a" href="#ref-funfedi">18</a></sup>
 				</p>
 				<p>
 					(The <em>funfedi.dev</em> domain no longer resolves.
@@ -301,12 +747,12 @@
 				</p>
 				<p>
 					And this is not a hypothetical.
-					In April 2026 <strong>Fedify</strong><sup><a id="cite-fedify710-a" href="#ref-fedify710">13</a></sup> was emitting <code>as:Public</code> — which is what a correct <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> compactor emits — and <strong>Lemmy</strong> was silently dropping the posts with <code>{"error":"object_is_not_public"}</code>.
-					The Lemmy bug is LemmyNet/lemmy#6465; the fix is #6466<sup><a id="cite-lemmy6466-a" href="#ref-lemmy6466">14</a></sup>, merged 2 days later.
+					In April 2026 <strong>Fedify</strong><sup><a id="cite-fedify710-a" href="#ref-fedify710">19</a></sup> was emitting <code>as:Public</code> — which is what a correct <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> compactor emits — and <strong>Lemmy</strong> was silently dropping the posts with <code>{"error":"object_is_not_public"}</code>.
+					The Lemmy bug is LemmyNet/lemmy#6465; the fix is #6466<sup><a id="cite-lemmy6466-a" href="#ref-lemmy6466">20</a></sup>, merged 2 days later.
 				</p>
 				<p>
 					<strong>NodeBB</strong> had the same bug, found a year earlier, and only because one implementation sent the compacted form:
-					<q>Helge's is the first implementation encountered that doesn't send the full address.</q><sup><a id="cite-nodebb-a" href="#ref-nodebb">15</a></sup>
+					<q>Helge's is the first implementation encountered that doesn't send the full address.</q><sup><a id="cite-nodebb-a" href="#ref-nodebb">21</a></sup>
 				</p>
 			</li>
 			<li>
@@ -317,18 +763,18 @@
 				</p>
 				<p>
 					<strong>ActivityStreams</strong> §2.1 requires a document to be
-					<q>consistent with what would be produced by the standard <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> 1.0 Processing Algorithms and <abbr title="Application Programming Interface">API</abbr> Compaction Algorithm</q>.<sup><a id="cite-as2core-a" href="#ref-as2core">16</a></sup>
+					<q>consistent with what would be produced by the standard <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> 1.0 Processing Algorithms and <abbr title="Application Programming Interface">API</abbr> Compaction Algorithm</q>.<sup><a id="cite-as2core-c" href="#ref-as2core">12</a></sup>
 					Compaction turns the full <abbr title="Internationalized Resource Identifier">IRI</abbr> into <code>as:Public</code>.
 					Every time.
 				</p>
 				<p>
 					The <abbr title="World Wide Web Consortium">W3C</abbr>'s own changelog for <strong>ActivityPub</strong> 1.1 confirms it, changing every example:
-					<q>All uses of the Public collection in examples are changed from the full <abbr title="Uniform Resource Locator">URL</abbr> <code>https://www.w3.org/ns/activitystreams#Public</code> to the prefixed <abbr title="Uniform Resource Locator">URL</abbr> <code>as:Public</code>, as they would be in a properly compacted <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> document.</q><sup><a id="cite-ap11log-b" href="#ref-ap11log">8</a></sup>
+					<q>All uses of the Public collection in examples are changed from the full <abbr title="Uniform Resource Locator">URL</abbr> <code>https://www.w3.org/ns/activitystreams#Public</code> to the prefixed <abbr title="Uniform Resource Locator">URL</abbr> <code>as:Public</code>, as they would be in a properly compacted <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> document.</q><sup><a id="cite-ap11log-c" href="#ref-ap11log">8</a></sup>
 				</p>
 				<p>
 					I.e., the form that always works is the form you are not supposed to send.
 					That is the whole problem in one line.
-					Fedify's fix was to add a function that un-compacts it again before sending.<sup><a id="cite-fedify710-b" href="#ref-fedify710">13</a></sup>
+					Fedify's fix was to add a function that un-compacts it again before sending.<sup><a id="cite-fedify710-b" href="#ref-fedify710">19</a></sup>
 				</p>
 			</li>
 			<li>
@@ -346,7 +792,7 @@
 				<p>
 					This is the general shape of the thing.
 					<strong>Mastodon</strong>'s 5 visibility levels — public, unlisted, followers-only, limited, direct — are all <em>derived</em> from which of <code>to</code> and <code>cc</code> the public address is in, and from which recipients also appear in <code>tag</code> as a <code>Mention</code>.
-					See <strong>Mastodon</strong>'s ActivityPub documentation.<sup><a id="cite-mastoap-a" href="#ref-mastoap">17</a></sup>
+					See <strong>Mastodon</strong>'s ActivityPub documentation.<sup><a id="cite-mastoap-a" href="#ref-mastoap">22</a></sup>
 				</p>
 			</li>
 			<li>
@@ -354,7 +800,7 @@
 				<p>
 					It does not.
 					From §5.6:
-					<q>Implementations MUST NOT deliver to the "public" special collection; it is not capable of receiving actual activities.</q><sup><a id="cite-ap-d" href="#ref-ap">1</a></sup>
+					<q>Implementations MUST NOT deliver to the "public" special collection; it is not capable of receiving actual activities.</q><sup><a id="cite-ap-e" href="#ref-ap">1</a></sup>
 				</p>
 				<p>
 					It is an addressing value, not a destination.
@@ -365,22 +811,22 @@
 				<p><strong>Addressed to the public collection means anyone can fetch it.</strong></p>
 				<p>
 					§5.6 says
-					<q>Activities addressed to this special URI shall be accessible to all users, without authentication.</q><sup><a id="cite-ap-e" href="#ref-ap">1</a></sup>
+					<q>Activities addressed to this special URI shall be accessible to all users, without authentication.</q><sup><a id="cite-ap-f" href="#ref-ap">1</a></sup>
 				</p>
 				<p>
 					Much of the network does not do this.
 					In December 2026 I took the 100 largest Fediverse servers by account count, and tried to fetch an actor from each of the 52 running <strong>Mastodon</strong>, unauthenticated, with <code>Accept: application/activity+json</code>.
-					<mark>24 of the 52 — 46% — returned <code>401</code>.</mark><sup><a id="cite-m-authfetch-a" href="#ref-m-authfetch">18</a></sup>
+					<mark>24 of the 52 — 46% — returned <code>401</code>.</mark><sup><a id="cite-m-authfetch-a" href="#ref-m-authfetch">23</a></sup>
 				</p>
 				<p>
 					That is <em>authorized fetch</em>, also called <em>secure mode</em>.
 					It appears in no specification.
-					<strong>GoToSocial</strong> goes further and requires a signature on every server-to-server <code>GET</code> and <code>POST</code>, with no option to turn it off.<sup><a id="cite-gtsfed-a" href="#ref-gtsfed">19</a></sup>
+					<strong>GoToSocial</strong> goes further and requires a signature on every server-to-server <code>GET</code> and <code>POST</code>, with no option to turn it off.<sup><a id="cite-gtsfed-a" href="#ref-gtsfed">24</a></sup>
 				</p>
 				<p>
 					And it is not only actors.
 					I picked one public thread on a public forum, took the 13 posts its <code>OrderedCollection</code> listed, and fetched each one anonymously.
-					<mark>8 of the 13 were unreadable</mark><sup><a id="cite-m-thread-a" href="#ref-m-thread">20</a></sup> — 7 returned <code>401</code>, and 1 returned <code>404</code> because the post had been deleted while the collection still listed it.
+					<mark>8 of the 13 were unreadable</mark><sup><a id="cite-m-thread-a" href="#ref-m-thread">25</a></sup> — 7 returned <code>401</code>, and 1 returned <code>404</code> because the post had been deleted while the collection still listed it.
 				</p>
 			</li>
 		</ol>
@@ -435,7 +881,7 @@
 					That is a genuinely different thing, and it is all the migration mechanism does.
 				</p>
 				<p>
-					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-7628 describes a <code>Move</code> activity addressed to the followers of both actors, with <code>alsoKnownAs</code> on the new actor and <code>movedTo</code> on the old<sup><a id="cite-fep7628-a" href="#ref-fep7628">21</a></sup>.
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-7628 describes a <code>Move</code> activity addressed to the followers of both actors, with <code>alsoKnownAs</code> on the new actor and <code>movedTo</code> on the old<sup><a id="cite-fep7628-a" href="#ref-fep7628">26</a></sup>.
 					Everything else is new: new actor <code>id</code>, new key pair, new inbox, new handle.
 				</p>
 				<p>
@@ -469,12 +915,12 @@
 					It is a design choice, and other designs exist.
 				</p>
 				<p>
-					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-ef61, <q>Portable Objects</q>, gives objects server-independent identifiers rooted in a <code>did:key</code> the <em>user</em> controls — <code>ap://did:key:z6Mkr…/actor</code> with the hosting server named only as a <code>@gateway</code> parameter<sup><a id="cite-fepef61-a" href="#ref-fepef61">22</a></sup>.
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-ef61, <q>Portable Objects</q>, gives objects server-independent identifiers rooted in a <code>did:key</code> the <em>user</em> controls — <code>ap://did:key:z6Mkr…/actor</code> with the hosting server named only as a <code>@gateway</code> parameter<sup><a id="cite-fepef61-a" href="#ref-fepef61">27</a></sup>.
 					Under that model the signature follows the user rather than the host.
 				</p>
 				<p>
 					It is a <code>DRAFT</code>, received in December 2023.
-					So is every other serious attempt at user-held keys in this ecosystem.
+					The other proposals for user-held keys in this ecosystem are also drafts.
 				</p>
 			</li>
 			<li>
@@ -488,14 +934,14 @@
 				<p><strong><code>publicKey</code> is the way to publish a key.</strong></p>
 				<p>
 					It is the <em>common</em> way, not the specified way.
-					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-521a defines a different representation — a <code>Multikey</code> in an <code>assertionMethod</code> — and it reached <code>FINAL</code> in June 2025<sup><a id="cite-fep521a-a" href="#ref-fep521a">23</a></sup>.
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-521a defines a different representation — a <code>Multikey</code> in an <code>assertionMethod</code> — and it reached <code>FINAL</code> in June 2025<sup><a id="cite-fep521a-a" href="#ref-fep521a">28</a></sup>.
 				</p>
 				<p>
-					So a correct implementation must read both, and the one you emit determines who can verify you.
+					So a correct implementation must read both <code>publicKey</code> and <code>Multikey</code>, and the one you emit determines who can verify you.
 				</p>
 				<p>
 					Worse: <code>publicKey</code> does not survive <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processing intact.
-					I round-tripped 8 real actor documents through expansion and compaction, and <code>publicKey</code> was <mark>renamed in all 7 that had one</mark><sup><a id="cite-m-roundtrip-a" href="#ref-m-roundtrip">24</a></sup>.
+					I round-tripped 8 real actor documents through expansion and compaction, and <code>publicKey</code> was <mark>renamed in all 7 that had one</mark><sup><a id="cite-m-roundtrip-b" href="#ref-m-roundtrip">16</a></sup>.
 				</p>
 			</li>
 		</ol>
@@ -538,7 +984,7 @@
 				<p><strong>Something is delivered to the actor's <code>inbox</code> property.</strong></p>
 				<p>
 					Usually, but not necessarily.
-					If the recipient's server published a <code>sharedInbox</code>, and you are delivering the same activity to several actors there, you are expected to <code>POST</code> once to the <code>sharedInbox</code> instead<sup><a id="cite-ap-f" href="#ref-ap">1</a></sup>.
+					If the recipient's server published a <code>sharedInbox</code>, and you are delivering the same activity to several actors there, you are expected to <code>POST</code> once to the <code>sharedInbox</code> instead<sup><a id="cite-ap-g" href="#ref-ap">1</a></sup>.
 				</p>
 				<p>
 					So the endpoint you deliver to is a function of <em>who else</em> you are delivering to.
@@ -549,11 +995,11 @@
 				<p><strong><code>as:inbox</code> is ActivityPub's <code>inbox</code>.</strong></p>
 				<p>
 					It is not.
-					In the normative context, <code>inbox</code> is an alias for <code>ldp:inbox</code> — from the Linked Data Platform vocabulary, <code>http://www.w3.org/ns/ldp#inbox</code><sup><a id="cite-ascontext-b" href="#ref-ascontext">11</a></sup>.
+					In the normative context, <code>inbox</code> is an alias for <code>ldp:inbox</code> — from the Linked Data Platform vocabulary, <code>http://www.w3.org/ns/ldp#inbox</code><sup><a id="cite-ascontext-d" href="#ref-ascontext">10</a></sup>.
 				</p>
 				<p>
 					<code>as:inbox</code> is a <em>different property</em>, in the ActivityStreams namespace.
-					I confirmed this by expansion: the two produce different predicates<sup><a id="cite-m-jsonld-b" href="#ref-m-jsonld">10</a></sup>.
+					I confirmed this by expansion: the two produce different predicates<sup><a id="cite-m-jsonld-i" href="#ref-m-jsonld">14</a></sup>.
 				</p>
 				<p>
 					Write <code>as:inbox</code> and a correct processor will not find your inbox.
@@ -564,7 +1010,7 @@
 				<p><strong>Delivery is an HTTP POST to an inbox.</strong></p>
 				<p>
 					Almost always — but not <em>only</em>.
-					§7.1.3 permits a server delivering to an actor it hosts itself to skip <abbr title="HyperText Transfer Protocol">HTTP</abbr> entirely and use <q>any internal mechanism</q><sup><a id="cite-ap-g" href="#ref-ap">1</a></sup>.
+					§7.1.3 permits a server delivering to an actor it hosts itself to skip <abbr title="HyperText Transfer Protocol">HTTP</abbr> entirely and use <q>any internal mechanism</q><sup><a id="cite-ap-h" href="#ref-ap">1</a></sup>.
 				</p>
 				<p>
 					Which matters for testing.
@@ -596,7 +1042,7 @@
 				<p><strong>If I address a collection, the recipient server expands it.</strong></p>
 				<p>
 					<em>You</em> expand it, before delivering.
-					§7.1 says the sending server resolves collections in <code>to</code>, <code>cc</code>, <code>bto</code>, <code>bcc</code> and <code>audience</code>, and delivers to each member<sup><a id="cite-ap-h" href="#ref-ap">1</a></sup>.
+					§7.1 says the sending server resolves collections in <code>to</code>, <code>cc</code>, <code>bto</code>, <code>bcc</code> and <code>audience</code>, and delivers to each member<sup><a id="cite-ap-i" href="#ref-ap">1</a></sup>.
 				</p>
 				<p>
 					And the recursion is capped.
@@ -607,7 +1053,7 @@
 				<p><strong><code>bto</code> and <code>bcc</code> get delivered like <code>to</code> and <code>cc</code>.</strong></p>
 				<p>
 					They are used for delivery and then <em>removed</em>.
-					§6.0 requires the server to strip <code>bto</code> and <code>bcc</code> before the activity is delivered or made available<sup><a id="cite-ap-i" href="#ref-ap">1</a></sup>.
+					§6.0 requires the server to strip <code>bto</code> and <code>bcc</code> before the activity is delivered or made available<sup><a id="cite-ap-j" href="#ref-ap">1</a></sup>.
 				</p>
 				<p>
 					Appendix B.11 is blunter still, and is titled <q>Not displaying bto and bcc properties</q>.
@@ -621,7 +1067,7 @@
 					A <code>Follow</code> that was accepted but whose <code>Accept</code> never arrived leaves one server thinking the follow succeeded and the other thinking it did not.
 				</p>
 				<p>
-					This drift is common enough to have a <abbr title="Fediverse Enhancement Proposal">FEP</abbr> for repairing it<sup><a id="cite-fep8fcf-a" href="#ref-fep8fcf">25</a></sup> — which tells you how often it happens.
+					This drift is common enough to have a <abbr title="Fediverse Enhancement Proposal">FEP</abbr> for repairing it<sup><a id="cite-fep8fcf-a" href="#ref-fep8fcf">29</a></sup> — which tells you how often it happens.
 				</p>
 			</li>
 			<li>
@@ -653,7 +1099,7 @@
 					The <code>object</code> of an <code>Accept</code> may be the full <code>Follow</code> activity, or it may be just its <code>id</code> — and if you never assigned your <code>Follow</code> an <code>id</code>, or you cannot resolve the one you are handed, you cannot match the <code>Accept</code> to anything.
 				</p>
 				<p>
-					§7.6 also notes that an <code>Accept</code> may reference types not described in the specification at all<sup><a id="cite-ap-j" href="#ref-ap">1</a></sup>.
+					§7.6 also notes that an <code>Accept</code> may reference types not described in the specification at all<sup><a id="cite-ap-k" href="#ref-ap">1</a></sup>.
 					So you must handle an <code>Accept</code> whose object you do not recognise.
 				</p>
 			</li>
@@ -665,7 +1111,7 @@
 				</p>
 				<p>
 					But the same section then permits silence:
-					<q>Servers MAY choose to not explicitly send a Reject in response to a Follow, though implementors ought to be aware that the server sending the request could be left in an intermediate state.</q><sup><a id="cite-ap-k" href="#ref-ap">1</a></sup>
+					<q>Servers MAY choose to not explicitly send a Reject in response to a Follow, though implementors ought to be aware that the server sending the request could be left in an intermediate state.</q><sup><a id="cite-ap-l" href="#ref-ap">1</a></sup>
 				</p>
 				<p>
 					It gives the reason, too — <q>a server might not send a Reject to protect a user's privacy.</q>
@@ -691,14 +1137,14 @@
 				</p>
 				<p>
 					The standard consequence is the <em>zombie post</em>: a server receives the <code>Delete</code> before the <code>Create</code>, ignores a deletion for an object it has never seen, and then creates the object.
-					The post appears, and stays<sup><a id="cite-fedifyhard-a" href="#ref-fedifyhard">26</a></sup>.
+					The post appears, and stays<sup><a id="cite-fedifyhard-b" href="#ref-fedifyhard">11</a></sup>.
 					<em>Via Fedify's testing.</em>
 				</p>
 			</li>
 			<li>
 				<p><strong>A failed delivery should be retried until it succeeds.</strong></p>
 				<p>
-					The 2018 Recommendation said delivery MUST be retried. <strong>ActivityPub</strong> 1.1 relaxes that <code>MUST</code> to a <code>SHOULD</code>, and classes the change as conformance-affecting<sup><a id="cite-ap11log-c" href="#ref-ap11log">8</a></sup>.
+					The 2018 Recommendation said delivery MUST be retried. <strong>ActivityPub</strong> 1.1 relaxes that <code>MUST</code> to a <code>SHOULD</code>, and classes the change as conformance-affecting<sup><a id="cite-ap11log-d" href="#ref-ap11log">8</a></sup>.
 				</p>
 				<p>
 					No specification says for how long, how often, or with what backoff.
@@ -710,7 +1156,7 @@
 				<p>
 					Only if you decide to remove them.
 					§7.5's note leaves this entirely to you:
-					<q>Timeframes and behavior for dealing with unreachable actors are left to the discretion of the delivering server.</q><sup><a id="cite-ap-l" href="#ref-ap">1</a></sup>
+					<q>Timeframes and behavior for dealing with unreachable actors are left to the discretion of the delivering server.</q><sup><a id="cite-ap-m" href="#ref-ap">1</a></sup>
 				</p>
 				<p>
 					Its only concrete suggestion is that after <q>perhaps six months while the follower remains unreachable, it is reasonable that the delivering server remove the subscriber from the followers list.</q>
@@ -720,7 +1166,7 @@
 			<li>
 				<p><strong>Inbox forwarding is something other servers do.</strong></p>
 				<p>
-					It is a <code>MUST</code>, and it exists to fix a real problem — <q>ghost replies</q>, where you see someone reply to a conversation you never saw the other half of<sup><a id="cite-ap-m" href="#ref-ap">1</a></sup>.
+					It is a <code>MUST</code>, and it exists to fix a real problem — <q>ghost replies</q>, where you see someone reply to a conversation you never saw the other half of<sup><a id="cite-ap-n" href="#ref-ap">1</a></sup>.
 				</p>
 				<p>
 					The conditions are specific. You forward when it is the first time you have seen the activity, when the <code>to</code>/<code>cc</code>/<code>audience</code> contains a collection you own, and when the activity came to you from someone other than its origin.
@@ -756,7 +1202,7 @@
 				</p>
 				<p>
 					And the negotiation is fragile.
-					I sent <strong>Mastodon</strong> a perfectly ordinary <code>Accept: application/ld+json;q=1.0, */*;q=0.1</code> — a header expressing a preference, which is what <code>q</code> values are for — and got a <code>301</code> redirect to the <abbr title="HyperText Markup Language">HTML</abbr> page instead of the actor<sup><a id="cite-m-qvalue-a" href="#ref-m-qvalue">27</a></sup>.
+					I sent <strong>Mastodon</strong> a perfectly ordinary <code>Accept: application/ld+json;q=1.0, */*;q=0.1</code> — a header expressing a preference, which is what <code>q</code> values are for — and got a <code>301</code> redirect to the <abbr title="HyperText Markup Language">HTML</abbr> page instead of the actor<sup><a id="cite-m-qvalue-b" href="#ref-m-qvalue">17</a></sup>.
 					The same request without <code>q</code> values returns the actor.
 				</p>
 			</li>
@@ -774,7 +1220,7 @@
 				</p>
 				<p>
 					And then the specification says the quiet part itself, in a parenthetical:
-					<q>Note that after an activity has been transmitted from an origin server to a remote server, there is nothing in the ActivityPub protocol that can enforce remote deletion of an object's representation.</q><sup><a id="cite-ap-n" href="#ref-ap">1</a></sup>
+					<q>Note that after an activity has been transmitted from an origin server to a remote server, there is nothing in the ActivityPub protocol that can enforce remote deletion of an object's representation.</q><sup><a id="cite-ap-o" href="#ref-ap">1</a></sup>
 				</p>
 				<p>
 					I.e., deletion is a request to software you do not control, with no acknowledgement and no recourse.
@@ -824,7 +1270,7 @@
 				<p><strong>The actor of a <code>Delete</code> is the actor that owns the object.</strong></p>
 				<p>
 					Nothing in the message guarantees it.
-					§7.4 hedges with <q>assuming the object is owned by the sending actor / server</q> — an assumption, stated as one<sup><a id="cite-ap-o" href="#ref-ap">1</a></sup>.
+					§7.4 hedges with <q>assuming the object is owned by the sending actor / server</q> — an assumption, stated as one<sup><a id="cite-ap-p" href="#ref-ap">1</a></sup>.
 				</p>
 				<p>
 					Checking it is on you.
@@ -854,7 +1300,7 @@
 				<p><strong>A deleted post stops being listed.</strong></p>
 				<p>
 					Not necessarily, and I measured a case of it.
-					Fetching the 13 posts in one public thread's <code>OrderedCollection</code>, one returned <code>404</code> — the post had been deleted while the collection that listed it had not been updated<sup><a id="cite-m-thread-b" href="#ref-m-thread">20</a></sup>.
+					Fetching the 13 posts in one public thread's <code>OrderedCollection</code>, one returned <code>404</code> — the post had been deleted while the collection that listed it had not been updated<sup><a id="cite-m-thread-b" href="#ref-m-thread">25</a></sup>.
 				</p>
 				<p>
 					So a collection is a claim about membership, not a guarantee that its members are fetchable.
@@ -871,7 +1317,7 @@
 				<p>
 					It does not.
 					Authentication lives in Appendix B, which is <em>non-normative</em>, and which says so plainly:
-					<q>at the time of standardization, there are no strongly agreed upon mechanisms for authentication</q><sup><a id="cite-ap-p" href="#ref-ap">1</a></sup>.
+					<q>at the time of standardization, there are no strongly agreed upon mechanisms for authentication</q><sup><a id="cite-ap-q" href="#ref-ap">1</a></sup>.
 				</p>
 				<p>
 					I.e., the single most security-critical part of federating is, in the Recommendation, an acknowledged gap.
@@ -886,13 +1332,13 @@
 				<p>
 					The <em>Fediverse</em> requires them — which is a different statement, and the gap between those two statements is where most of this section lives.
 					On <strong>SocialHub</strong>, silverpill put the practical position:
-					<q>only HTTP signatures and Webfinger qualify</q> as features with overwhelming implementer support<sup><a id="cite-sh4534-b" href="#ref-sh4534">5</a></sup>.
+					<q>only HTTP signatures and Webfinger qualify</q> as features with overwhelming implementer support<sup><a id="cite-sh4534-f" href="#ref-sh4534">5</a></sup>.
 				</p>
 			</li>
 			<li>
 				<p><strong>The Fediverse signs with RFC 9421, the blessed HTTP Message Signatures standard.</strong></p>
 				<p>
-					Most of it uses <code>draft-cavage-http-signatures-12</code> — an IETF Internet-Draft that <em>expired</em><sup><a id="cite-cavage-a" href="#ref-cavage">28</a></sup>.
+					Most of it uses <code>draft-cavage-http-signatures-12</code> — an IETF Internet-Draft that <em>expired</em><sup><a id="cite-cavage-a" href="#ref-cavage">30</a></sup>.
 				</p>
 				<p>
 					<abbr title="Request For Comments">RFC</abbr> 9421 is the standard that draft eventually became, published in February 2024. Adoption is partial and slow.
@@ -902,7 +1348,7 @@
 				<p><strong>The Fediverse has migrated to RFC 9421 by now.</strong></p>
 				<p>
 					It has not.
-					I went through the SWICG's own adoption tracker, which lists 71 implementations<sup><a id="cite-swicg9421-a" href="#ref-swicg9421">29</a></sup>:
+					I went through the SWICG's own adoption tracker, which lists 71 implementations<sup><a id="cite-swicg9421-a" href="#ref-swicg9421">31</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -1034,7 +1480,7 @@ Content-Digest: sha-256=:0m6Ov9HC4/h4Tut5eAkbdhVMrHnyd27/Fk78ye/yXOk=:
 				<p><strong>I can verify the signature, then hand the document to my JSON-LD processor.</strong></p>
 				<p>
 					You can, and that is where a class of bugs lives.
-					The signature covers bytes. <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processing produces a <em>different document</em> — I measured round-trips on 8 real captured documents and <mark>0 of the 8 survived unchanged</mark><sup><a id="cite-m-roundtrip-b" href="#ref-m-roundtrip">24</a></sup>.
+					The signature covers bytes. <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processing produces a <em>different document</em> — I measured round-trips on 8 real captured documents and <mark>0 of the 8 survived unchanged</mark><sup><a id="cite-m-roundtrip-c" href="#ref-m-roundtrip">16</a></sup>.
 				</p>
 				<p>
 					So the thing you verified and the thing you acted on are not the same thing.
@@ -1073,7 +1519,7 @@ Content-Digest: sha-256=:0m6Ov9HC4/h4Tut5eAkbdhVMrHnyd27/Fk78ye/yXOk=:
 				</p>
 				<p>
 					Checking that the object's origin matches the signer's origin is the single most important validation in a federating server, and it is nowhere in the Recommendation.
-					It is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-fe34<sup><a id="cite-fepfe34-a" href="#ref-fepfe34">30</a></sup> — a DRAFT.
+					It is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-fe34<sup><a id="cite-fepfe34-a" href="#ref-fepfe34">32</a></sup> — a DRAFT.
 				</p>
 			</li>
 			<li>
@@ -1091,10 +1537,10 @@ Content-Digest: sha-256=:0m6Ov9HC4/h4Tut5eAkbdhVMrHnyd27/Fk78ye/yXOk=:
 				<p><strong>So I will just fetch every <code>id</code> I am given.</strong></p>
 				<p>
 					Now you have built a request forger.
-					A hostile <code>id</code> can point at <code>http://169.254.169.254/</code>, at <code>localhost</code>, or at anything else inside your network, and your server will dutifully fetch it<sup><a id="cite-fedifyhard-b" href="#ref-fedifyhard">26</a></sup>. <em>Via Fedify.</em>
+					A hostile <code>id</code> can point at <code>http://169.254.169.254/</code>, at <code>localhost</code>, or at anything else inside your network, and your server will dutifully fetch it<sup><a id="cite-fedifyhard-c" href="#ref-fedifyhard">11</a></sup>. <em>Via Fedify.</em>
 				</p>
 				<p>
-					<strong>ActivityPub</strong> anticipates this — Appendix B.3 is <q>Accessing localhost URIs</q> and B.4 is <q>URI Schemes</q><sup><a id="cite-ap-q" href="#ref-ap">1</a></sup> — but Appendix B is non-normative, so the protections are advice.
+					<strong>ActivityPub</strong> anticipates this — Appendix B.3 is <q>Accessing localhost URIs</q> and B.4 is <q>URI Schemes</q><sup><a id="cite-ap-r" href="#ref-ap">1</a></sup> — but Appendix B is non-normative, so the protections are advice.
 				</p>
 			</li>
 			<li>
@@ -1157,7 +1603,7 @@ Signature: keyId="https://example.com/users/alice#main-key",
 				<p>
 					You cannot.
 					jenniferplusplus, on <strong>SocialHub</strong>:
-					<q>You cannot forward the entire signed http message. It won't validate.</q><sup><a id="cite-sh4534-c" href="#ref-sh4534">5</a></sup>
+					<q>You cannot forward the entire signed http message. It won't validate.</q><sup><a id="cite-sh4534-g" href="#ref-sh4534">5</a></sup>
 				</p>
 				<p>
 					The signature covers the target — method, path, host — so it is valid only for the hop it was made for.
@@ -1186,7 +1632,7 @@ Signature: keyId="https://example.com/users/alice#main-key",
 					It survives because it solves the forwarding problem that <strong>HTTP Signatures</strong> cannot — and nothing blessed has replaced it.
 				</p>
 				<p>
-					The intended replacement is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-8b32, Object Integrity Proofs<sup><a id="cite-fep8b32-a" href="#ref-fep8b32">31</a></sup>.
+					The intended replacement is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-8b32, Object Integrity Proofs<sup><a id="cite-fep8b32-a" href="#ref-fep8b32">33</a></sup>.
 					It is a <code>DRAFT</code>.
 				</p>
 			</li>
@@ -1213,13 +1659,18 @@ Signature: keyId="https://example.com/users/alice#main-key",
 					It does not establish that the asking server will respect anything once it has the data, and it appears in no specification. The term is not defined anywhere normative.
 				</p>
 				<p>
-					Measured in December 2026: <mark>24 of the 52 Mastodon servers in the top 100 by account count — 46% — return <code>401</code></mark> to an unauthenticated actor fetch<sup><a id="cite-m-authfetch-b" href="#ref-m-authfetch">18</a></sup>.
+					Measured in December 2026: <mark>24 of the 52 Mastodon servers in the top 100 by account count — 46% — return <code>401</code></mark> to an unauthenticated actor fetch<sup><a id="cite-m-authfetch-b" href="#ref-m-authfetch">23</a></sup>.
 				</p>
 			</li>
 			<li>
 				<p><strong>There is a standard way to find a server's instance actor.</strong></p>
 				<p>
-					There is not, and <strong>Fedify</strong> says so directly: the instance actor is <q>the community's workaround</q> for signing requests that are not on behalf of any user, and <q>You won't find that in the spec.</q><sup><a id="cite-fedifyhard-c" href="#ref-fedifyhard">26</a></sup>
+					Not in either sense of the word.
+					It is not blessed — it appears in no specification.
+					And it is not universal in practice either, so you cannot fall back on convention.
+				</p>
+				<p>
+					There is not, and <strong>Fedify</strong> says so directly: the instance actor is <q>the community's workaround</q> for signing requests that are not on behalf of any user, and <q>You won't find that in the spec.</q><sup><a id="cite-fedifyhard-d" href="#ref-fedifyhard">11</a></sup>
 				</p>
 				<p>
 					<strong>Mastodon</strong> puts it at <code>/actor</code>. Others put it elsewhere. You discover it by convention, or by guessing.
@@ -1331,7 +1782,7 @@ Signature: keyId="https://example.com/users/alice#main-key",
 		</p>
 		<ol>
 			<li id="ref-ap">W3C. <cite><a target="_blank" href="https://www.w3.org/TR/activitypub/">ActivityPub</a></cite>. W3C Recommendation, 23 January 2018.
-				<a href="#cite-ap-a">&#8617;</a> <a href="#cite-ap-b">&#8617;</a> <a href="#cite-ap-c">&#8617;</a> <a href="#cite-ap-d">&#8617;</a> <a href="#cite-ap-e">&#8617;</a> <a href="#cite-ap-f">&#8617;</a> <a href="#cite-ap-g">&#8617;</a> <a href="#cite-ap-h">&#8617;</a> <a href="#cite-ap-i">&#8617;</a> <a href="#cite-ap-j">&#8617;</a> <a href="#cite-ap-k">&#8617;</a> <a href="#cite-ap-l">&#8617;</a> <a href="#cite-ap-m">&#8617;</a> <a href="#cite-ap-n">&#8617;</a> <a href="#cite-ap-o">&#8617;</a> <a href="#cite-ap-p">&#8617;</a> <a href="#cite-ap-q">&#8617;</a>
+				<a href="#cite-ap-a">&#8617;</a> <a href="#cite-ap-b">&#8617;</a> <a href="#cite-ap-c">&#8617;</a> <a href="#cite-ap-d">&#8617;</a> <a href="#cite-ap-e">&#8617;</a> <a href="#cite-ap-f">&#8617;</a> <a href="#cite-ap-g">&#8617;</a> <a href="#cite-ap-h">&#8617;</a> <a href="#cite-ap-i">&#8617;</a> <a href="#cite-ap-j">&#8617;</a> <a href="#cite-ap-k">&#8617;</a> <a href="#cite-ap-l">&#8617;</a> <a href="#cite-ap-m">&#8617;</a> <a href="#cite-ap-n">&#8617;</a> <a href="#cite-ap-o">&#8617;</a> <a href="#cite-ap-p">&#8617;</a> <a href="#cite-ap-q">&#8617;</a> <a href="#cite-ap-r">&#8617;</a>
 			</li>
 			<li id="ref-mastofed">Mastodon. <cite><a target="_blank" href="https://github.com/mastodon/mastodon/blob/main/FEDERATION.md">FEDERATION.md</a></cite>.
 				<a href="#cite-mastofed-a">&#8617;</a> <a href="#cite-mastofed-b">&#8617;</a>
@@ -1343,7 +1794,7 @@ Signature: keyId="https://example.com/users/alice#main-key",
 				<a href="#cite-fep67ff-a">&#8617;</a>
 			</li>
 			<li id="ref-sh4534">Steve Bate, in <cite><a target="_blank" href="https://socialhub.activitypub.rocks/t/4534">Next steps for ActivityPub standardisation</a></cite>, post #66. SocialHub, 2024.
-				<a href="#cite-sh4534-a">&#8617;</a> <a href="#cite-sh4534-b">&#8617;</a> <a href="#cite-sh4534-c">&#8617;</a>
+				<a href="#cite-sh4534-a">&#8617;</a> <a href="#cite-sh4534-b">&#8617;</a> <a href="#cite-sh4534-c">&#8617;</a> <a href="#cite-sh4534-d">&#8617;</a> <a href="#cite-sh4534-e">&#8617;</a> <a href="#cite-sh4534-f">&#8617;</a> <a href="#cite-sh4534-g">&#8617;</a>
 			</li>
 			<li id="ref-fediforum">FediForum session notes. <cite>ActivityPub C2S</cite>.
 				<a href="#cite-fediforum-a">&#8617;</a>
@@ -1352,16 +1803,34 @@ Signature: keyId="https://example.com/users/alice#main-key",
 				<a href="#cite-ap11-a">&#8617;</a>
 			</li>
 			<li id="ref-ap11log">W3C Social Web Working Group. <cite>ActivityPub 1.1 — Changes since the 2018 Recommendation</cite>. In the First Public Working Draft, 18 December 2026.
-				<a href="#cite-ap11log-a">&#8617;</a> <a href="#cite-ap11log-b">&#8617;</a> <a href="#cite-ap11log-c">&#8617;</a>
+				<a href="#cite-ap11log-a">&#8617;</a> <a href="#cite-ap11log-b">&#8617;</a> <a href="#cite-ap11log-c">&#8617;</a> <a href="#cite-ap11log-d">&#8617;</a>
 			</li>
 			<li id="ref-lemmy6465">Lemmy. <cite><a target="_blank" href="https://github.com/LemmyNet/lemmy/issues/6465">Posts addressed with <code>as:Public</code> are rejected as <code>object_is_not_public</code></a></cite>, issue #6465.
 				<a href="#cite-lemmy6465-a">&#8617;</a>
 			</li>
-			<li id="ref-m-jsonld"><em>Measured.</em> December 2026. Expansion and compaction run with <code>jsonld</code> 8.3.3 against the normative ActivityStreams context.
-				<a href="#cite-m-jsonld-a">&#8617;</a> <a href="#cite-m-jsonld-b">&#8617;</a>
-			</li>
 			<li id="ref-ascontext">W3C. <cite><a target="_blank" href="https://www.w3.org/ns/activitystreams">The ActivityStreams 2.0 normative JSON-LD context</a></cite>.
-				<a href="#cite-ascontext-a">&#8617;</a> <a href="#cite-ascontext-b">&#8617;</a>
+				<a href="#cite-ascontext-a">&#8617;</a> <a href="#cite-ascontext-b">&#8617;</a> <a href="#cite-ascontext-c">&#8617;</a> <a href="#cite-ascontext-d">&#8617;</a>
+			</li>
+			<li id="ref-fedifyhard">Hong Minhee. <cite><a target="_blank" href="https://hongminhee.org/blog/2025/why-implementing-activitypub-is-hard/">Why implementing ActivityPub is hard</a></cite>. <em>Via Fedify's testing; not reproduced here.</em>
+				<a href="#cite-fedifyhard-a">&#8617;</a> <a href="#cite-fedifyhard-b">&#8617;</a> <a href="#cite-fedifyhard-c">&#8617;</a> <a href="#cite-fedifyhard-d">&#8617;</a>
+			</li>
+			<li id="ref-as2core">W3C. <cite><a target="_blank" href="https://www.w3.org/TR/activitystreams-core/">Activity Streams 2.0</a></cite>. W3C Recommendation, 23 May 2017.
+				<a href="#cite-as2core-a">&#8617;</a> <a href="#cite-as2core-b">&#8617;</a> <a href="#cite-as2core-c">&#8617;</a>
+			</li>
+			<li id="ref-as2vocab">W3C. <cite><a target="_blank" href="https://www.w3.org/TR/activitystreams-vocabulary/">Activity Vocabulary</a></cite>. W3C Recommendation, 23 May 2017.
+				<a href="#cite-as2vocab-a">&#8617;</a>
+			</li>
+			<li id="ref-m-jsonld"><em>Measured.</em> December 2026. Expansion and compaction run with <code>jsonld</code> 8.3.3 against the normative ActivityStreams context.
+				<a href="#cite-m-jsonld-a">&#8617;</a> <a href="#cite-m-jsonld-b">&#8617;</a> <a href="#cite-m-jsonld-c">&#8617;</a> <a href="#cite-m-jsonld-d">&#8617;</a> <a href="#cite-m-jsonld-e">&#8617;</a> <a href="#cite-m-jsonld-f">&#8617;</a> <a href="#cite-m-jsonld-g">&#8617;</a> <a href="#cite-m-jsonld-h">&#8617;</a> <a href="#cite-m-jsonld-i">&#8617;</a>
+			</li>
+			<li id="ref-m-schemaorg"><em>Measured.</em> December 2026. The seven implementations publishing a <code>schema</code> prefix in their JSON-LD context; none matches schema.org's own namespace <code>https://schema.org/</code>.
+				<a href="#cite-m-schemaorg-a">&#8617;</a>
+			</li>
+			<li id="ref-m-roundtrip"><em>Measured.</em> December 2026. Eight ActivityPub documents captured from live servers, expanded and re-compacted against the normative context; none round-tripped unchanged, and <code>publicKey</code> was renamed in all seven that had one.
+				<a href="#cite-m-roundtrip-a">&#8617;</a> <a href="#cite-m-roundtrip-b">&#8617;</a> <a href="#cite-m-roundtrip-c">&#8617;</a>
+			</li>
+			<li id="ref-m-qvalue"><em>Measured.</em> December 2026. <code>GET</code> of a Mastodon actor with <code>Accept: application/ld+json;q=1.0, */*;q=0.1</code> returned <code>301</code> to HTML; the same request without q-values returned the actor.
+				<a href="#cite-m-qvalue-a">&#8617;</a> <a href="#cite-m-qvalue-b">&#8617;</a>
 			</li>
 			<li id="ref-funfedi">funfedi.dev. <cite>Support tables</cite>. The domain no longer resolves; recovered from the Internet Archive, December 2026. <em>Via funfedi's own testing across 9 implementations.</em>
 				<a href="#cite-funfedi-a">&#8617;</a>
@@ -1374,9 +1843,6 @@ Signature: keyId="https://example.com/users/alice#main-key",
 			</li>
 			<li id="ref-nodebb">NodeBB. Issue discussing the compacted public address. <em>Via the issue thread.</em>
 				<a href="#cite-nodebb-a">&#8617;</a>
-			</li>
-			<li id="ref-as2core">W3C. <cite><a target="_blank" href="https://www.w3.org/TR/activitystreams-core/">Activity Streams 2.0</a></cite>. W3C Recommendation, 23 May 2017.
-				<a href="#cite-as2core-a">&#8617;</a>
 			</li>
 			<li id="ref-mastoap">Mastodon. <cite><a target="_blank" href="https://docs.joinmastodon.org/spec/activitypub/">ActivityPub — Mastodon documentation</a></cite>.
 				<a href="#cite-mastoap-a">&#8617;</a>
@@ -1399,17 +1865,8 @@ Signature: keyId="https://example.com/users/alice#main-key",
 			<li id="ref-fep521a">silverpill. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/521a/fep-521a.md">FEP-521a: Representing actor's public keys</a></cite>. Fediverse Enhancement Proposal, FINAL (14 June 2025).
 				<a href="#cite-fep521a-a">&#8617;</a>
 			</li>
-			<li id="ref-m-roundtrip"><em>Measured.</em> December 2026. Eight ActivityPub documents captured from live servers, expanded and re-compacted against the normative context; none round-tripped unchanged, and <code>publicKey</code> was renamed in all seven that had one.
-				<a href="#cite-m-roundtrip-a">&#8617;</a> <a href="#cite-m-roundtrip-b">&#8617;</a>
-			</li>
 			<li id="ref-fep8fcf">silverpill. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/8fcf/fep-8fcf.md">FEP-8fcf: Followers collection synchronization across servers</a></cite>. Fediverse Enhancement Proposal.
 				<a href="#cite-fep8fcf-a">&#8617;</a>
-			</li>
-			<li id="ref-fedifyhard">Hong Minhee. <cite><a target="_blank" href="https://hongminhee.org/blog/2025/why-implementing-activitypub-is-hard/">Why implementing ActivityPub is hard</a></cite>. <em>Via Fedify's testing; not reproduced here.</em>
-				<a href="#cite-fedifyhard-a">&#8617;</a> <a href="#cite-fedifyhard-b">&#8617;</a> <a href="#cite-fedifyhard-c">&#8617;</a>
-			</li>
-			<li id="ref-m-qvalue"><em>Measured.</em> December 2026. <code>GET</code> of a Mastodon actor with <code>Accept: application/ld+json;q=1.0, */*;q=0.1</code> returned <code>301</code> to HTML; the same request without q-values returned the actor.
-				<a href="#cite-m-qvalue-a">&#8617;</a>
 			</li>
 			<li id="ref-cavage">M. Cavage, M. Sporny. <cite><a target="_blank" href="https://datatracker.ietf.org/doc/html/draft-cavage-http-signatures-12">Signing HTTP Messages</a></cite>, draft-cavage-http-signatures-12. IETF Internet-Draft; expired.
 				<a href="#cite-cavage-a">&#8617;</a>
