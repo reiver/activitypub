@@ -504,8 +504,8 @@
 			<li>
 				<p><strong>A JSON-LD round-trip is lossless.</strong></p>
 				<p>
-					I took 8 <strong>ActivityPub</strong> documents captured from live servers and put each through expansion and compaction against the normative context.
-					<mark>0 of the 8 came back unchanged.</mark>
+					I took 10 <strong>ActivityPub</strong> documents captured from live servers and put each through expansion and compaction.
+					<mark>0 of the 10 came back unchanged</mark> — under either compaction target.
 					<code>publicKey</code> was renamed in all 7 that had one<sup><a id="cite-m-roundtrip-a" href="#ref-m-roundtrip">16</a></sup>.
 				</p>
 				<p>
@@ -941,7 +941,7 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 				</p>
 				<p>
 					Worse: <code>publicKey</code> does not survive <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processing intact.
-					I round-tripped 8 real actor documents through expansion and compaction, and <code>publicKey</code> was <mark>renamed in all 7 that had one</mark><sup><a id="cite-m-roundtrip-b" href="#ref-m-roundtrip">16</a></sup>.
+					I round-tripped 10 real documents through expansion and compaction. Of the 7 carrying a <code>publicKey</code>, <mark>all 7 had it renamed</mark> when compacted against the ActivityStreams context alone<sup><a id="cite-m-roundtrip-b" href="#ref-m-roundtrip">16</a></sup>.
 				</p>
 			</li>
 		</ol>
@@ -1055,6 +1055,29 @@ correct content type ........... 4 of 6 pass
 					<strong>Mastodon</strong>'s <code>FEDERATION.md</code> requires this round-trip: each actor must <q>uniquely map back to an <code>acct:</code> URI that can be resolved via WebFinger</q><sup><a id="cite-mastofed-c" href="#ref-mastofed">2</a></sup>.
 					Skip the check and you have let any domain claim any user.
 				</p>
+				<p>
+					There is a proposal to make the reverse direction explicit rather than reconstructed.
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-2c59, by Evan Prodromou, adds a <code>webfinger</code> property to the actor itself<sup><a id="cite-fep2c59-a" href="#ref-fep2c59">32</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+{
+  "@context": ["https://www.w3.org/ns/activitystreams",
+               "https://purl.archive.org/socialweb/webfinger"],
+  "id":   "https://social.example.com/evanp",
+  "type": "Person",
+  "webfinger": "evanp@example.com"
+}
+					</code></pre>
+				</figure>
+				<p>
+					The property is functional — at most one per actor — and the <abbr title="JSON Resource Descriptor">JRD</abbr> for that address <q>MUST link directly to the actor URL verbatim, without redirects or aliases</q>.
+					So instead of assembling a handle out of <code>preferredUsername</code> and the host you happened to fetch from, you compare against the one the actor itself names.
+				</p>
+				<p>
+					It is a <code>DRAFT</code>, received in January 2024.
+					Which leaves the reconstruct-and-compare check above as the thing you must actually implement.
+				</p>
 			</li>
 			<li>
 				<p><strong>The <code>subject</code> in the <abbr title="JSON Resource Descriptor">JRD</abbr> is the resource I asked for.</strong></p>
@@ -1083,10 +1106,10 @@ correct content type ........... 4 of 6 pass
 			<li>
 				<p><strong>There is one <code>rel="self"</code> link.</strong></p>
 				<p>
-					The <abbr title="World Wide Web Consortium">W3C</abbr> <abbr title="Social Web Incubator Community Group">SWICG</abbr>'s own <strong>WebFinger</strong> report says publishers <q>SHOULD include only one such link</q>, and warns that some do not<sup><a id="cite-swicgwf-a" href="#ref-swicgwf">32</a></sup>.
+					The <abbr title="World Wide Web Consortium">W3C</abbr> <abbr title="Social Web Incubator Community Group">SWICG</abbr>'s own <strong>WebFinger</strong> report says publishers <q>SHOULD include only one such link</q>, and warns that some do not<sup><a id="cite-swicgwf-a" href="#ref-swicgwf">33</a></sup>.
 				</p>
 				<p>
-					I found one while checking something else. <strong>Bridgy Fed</strong> returns 2 <code>self</code> links that differ only by <code>type</code><sup><a id="cite-m-bridgy-a" href="#ref-m-bridgy">33</a></sup>:
+					I found one while checking something else. <strong>Bridgy Fed</strong> returns 2 <code>self</code> links that differ only by <code>type</code><sup><a id="cite-m-bridgy-a" href="#ref-m-bridgy">34</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -1104,7 +1127,7 @@ correct content type ........... 4 of 6 pass
 			<li>
 				<p><strong>Every member of a <abbr title="JSON Resource Descriptor">JRD</abbr> is defined by <abbr title="Request For Comments">RFC</abbr> 7033.</strong></p>
 				<p>
-					The same <strong>Bridgy Fed</strong> response carries 3 link relations <abbr title="Request For Comments">RFC</abbr> 7033 does not define — <code>canonical_uri</code>, <code>inbox</code> and <code>sharedInbox</code> — and 3 <code>profile-page</code> links, 2 of which are test values (<code>asdf.com</code>, <code>example.com</code>)<sup><a id="cite-m-bridgy-b" href="#ref-m-bridgy">33</a></sup>.
+					The same <strong>Bridgy Fed</strong> response carries 3 link relations <abbr title="Request For Comments">RFC</abbr> 7033 does not define — <code>canonical_uri</code>, <code>inbox</code> and <code>sharedInbox</code> — and 3 <code>profile-page</code> links, 2 of which are test values (<code>asdf.com</code>, <code>example.com</code>)<sup><a id="cite-m-bridgy-b" href="#ref-m-bridgy">34</a></sup>.
 				</p>
 				<p>
 					<abbr title="Request For Comments">RFC</abbr> 7033 §4.4.4 says that where links share a <code>rel</code>, the first indicates the preferred one.
@@ -1119,10 +1142,38 @@ correct content type ........... 4 of 6 pass
 				</p>
 			</li>
 			<li>
-				<p><strong>A <strong>WebFinger</strong> response is the same for everyone who asks.</strong></p>
+				<p><strong>A response is either the same for everyone or it is not, and there is no way to tell which.</strong></p>
 				<p>
-					It is generated per request, and servers vary it — by whether the asker is authenticated, by blocks, by whether the account is discoverable.
-					Cache it as a per-asker result, not a global fact.
+					There is a way to tell, and it is the ordinary <abbr title="HyperText Transfer Protocol">HTTP</abbr> one.
+					<code>Vary</code> lists the request headers the response depends on.
+					<code>Cache-Control: private</code> says the result belongs to one asker; <code>public</code> says it may be shared.
+				</p>
+				<p>
+					So I measured what the <strong>Fediverse</strong> actually sends<sup><a id="cite-m-vary-a" href="#ref-m-vary">35</a></sup>.
+					On <strong>WebFinger</strong>:
+				</p>
+				<figure>
+					<pre><code>
+mastodon.social   Vary: Origin                     public,  max-age=259200
+mstdn.social      Vary: Origin                     public,  max-age=259200
+misskey.io        Vary: Accept                     public,  max-age=14400
+lemmy.ml          Vary: Origin, Access-Control-*   public,  max-age=259200
+pixelfed.social   Vary: Accept-Encoding;Origin     private, no-cache
+framatube.org     (none)                           (none)
+					</code></pre>
+					<figcaption>
+						<abbr title="HyperText Transfer Protocol">HTTP</abbr> caching headers on a <strong>WebFinger</strong> response, 30 December 2026.
+					</figcaption>
+				</figure>
+				<p>
+					4 of the 6 declare the answer <em>public</em> and cacheable for up to 3 days.
+					1 declares it private.
+					And <code>framatube.org</code> sends neither header, which tells you nothing at all.
+				</p>
+				<p>
+					Note what that means.
+					<strong>Mastodon</strong> declares its <em>actor</em> responses per-asker when authorized fetch is on — see <a href="#security">Security</a> below — and declares its <strong>WebFinger</strong> responses <code>public</code> and cacheable for 3 days.
+					If a server ever varies a <strong>WebFinger</strong> answer by who is asking — by blocks, by discoverability — those headers are wrong, and a shared cache will hand one asker's answer to another.
 				</p>
 			</li>
 			<li>
@@ -1139,14 +1190,36 @@ correct content type ........... 4 of 6 pass
 				<p><strong>A handle's domain is where the actor lives.</strong></p>
 				<p>
 					The domain in the handle is where you <em>ask</em>. The actor can be served from anywhere.
-					<strong>Bridgy Fed</strong> answers for <code>@snarfed.bsky.social@bsky.brid.gy</code> with an actor whose id is <code>https://bsky.brid.gy/ap/did:plc:3ljmtyyjqcjee2kpewgsifvb</code><sup><a id="cite-m-bridgy-c" href="#ref-m-bridgy">33</a></sup> — a different path shape, keyed by a <abbr title="Decentralized Identifier">DID</abbr> from another network entirely.
+					<strong>Bridgy Fed</strong> answers for <code>@snarfed.bsky.social@bsky.brid.gy</code> with an actor whose id is <code>https://bsky.brid.gy/ap/did:plc:3ljmtyyjqcjee2kpewgsifvb</code><sup><a id="cite-m-bridgy-c" href="#ref-m-bridgy">34</a></sup> — a different path shape, keyed by a <abbr title="Decentralized Identifier">DID</abbr> from another network entirely.
 				</p>
 			</li>
 			<li>
 				<p><strong>An <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> can have a port, a path, or a query.</strong></p>
 				<p>
 					<abbr title="Request For Comments">RFC</abbr> 7565 allows none of them.
-					An <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> is a userpart, an <code>@</code>, and a host. Nothing else<sup><a id="cite-rfc7565-a" href="#ref-rfc7565">34</a></sup>.
+					An <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> is a userpart, an <code>@</code>, and a host. Nothing else<sup><a id="cite-rfc7565-a" href="#ref-rfc7565">36</a></sup>.
+				</p>
+				<p>
+					Which is a real constraint, not a formality.
+					An <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> names an <em>account</em>, and that is all it can name.
+					It cannot name a post, a photo, or anything else that account published, because naming those needs a path.
+				</p>
+				<p>
+					That gap is what <a href="/obj-uri/">obj-<abbr title="Uniform Resource Identifier">URI</abbr></a> — and its internationalized form, <a href="/obj-iri/">obj-<abbr title="Internationalized Resource Identifier">IRI</abbr></a> — are for.
+					They keep the <code>userpart@host</code> shape and add the path that <code>acct:</code> forbids:
+				</p>
+				<figure>
+					<pre><code>
+acct:reiver@mastodon.social
+obj:reiver@mastodon.social/108237663610634862
+obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
+					</code></pre>
+					<figcaption>
+						An account, and then 2 objects belonging to accounts.
+					</figcaption>
+				</figure>
+				<p>
+					Same resolution story — ask <strong>WebFinger</strong> — and a different kind of thing named.
 				</p>
 			</li>
 			<li>
@@ -1313,7 +1386,7 @@ correct content type ........... 4 of 6 pass
 					A <code>Follow</code> that was accepted but whose <code>Accept</code> never arrived leaves one server thinking the follow succeeded and the other thinking it did not.
 				</p>
 				<p>
-					This drift is common enough to have a <abbr title="Fediverse Enhancement Proposal">FEP</abbr> for repairing it<sup><a id="cite-fep8fcf-a" href="#ref-fep8fcf">35</a></sup> — which tells you how often it happens.
+					This drift is common enough to have a <abbr title="Fediverse Enhancement Proposal">FEP</abbr> for repairing it<sup><a id="cite-fep8fcf-a" href="#ref-fep8fcf">37</a></sup> — which tells you how often it happens.
 				</p>
 			</li>
 			<li>
@@ -1584,7 +1657,7 @@ correct content type ........... 4 of 6 pass
 			<li>
 				<p><strong>The Fediverse signs with RFC 9421, the blessed HTTP Message Signatures standard.</strong></p>
 				<p>
-					Most of it uses <code>draft-cavage-http-signatures-12</code> — an IETF Internet-Draft that <em>expired</em><sup><a id="cite-cavage-a" href="#ref-cavage">36</a></sup>.
+					Most of it uses <code>draft-cavage-http-signatures-12</code> — an IETF Internet-Draft that <em>expired</em><sup><a id="cite-cavage-a" href="#ref-cavage">38</a></sup>.
 				</p>
 				<p>
 					<abbr title="Request For Comments">RFC</abbr> 9421 is the standard that draft eventually became, published in February 2024. Adoption is partial and slow.
@@ -1594,7 +1667,7 @@ correct content type ........... 4 of 6 pass
 				<p><strong>The Fediverse has migrated to RFC 9421 by now.</strong></p>
 				<p>
 					It has not.
-					I went through the SWICG's own adoption tracker, which lists 71 implementations<sup><a id="cite-swicg9421-a" href="#ref-swicg9421">37</a></sup>:
+					I went through the SWICG's own adoption tracker, which lists 71 implementations<sup><a id="cite-swicg9421-a" href="#ref-swicg9421">39</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -1726,7 +1799,7 @@ Content-Digest: sha-256=:0m6Ov9HC4/h4Tut5eAkbdhVMrHnyd27/Fk78ye/yXOk=:
 				<p><strong>I can verify the signature, then hand the document to my JSON-LD processor.</strong></p>
 				<p>
 					You can, and that is where a class of bugs lives.
-					The signature covers bytes. <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processing produces a <em>different document</em> — I measured round-trips on 8 real captured documents and <mark>0 of the 8 survived unchanged</mark><sup><a id="cite-m-roundtrip-c" href="#ref-m-roundtrip">16</a></sup>.
+					The signature covers bytes. <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processing produces a <em>different document</em> — I measured round-trips on 10 real captured documents and <mark>0 of the 10 survived unchanged</mark><sup><a id="cite-m-roundtrip-c" href="#ref-m-roundtrip">16</a></sup>.
 				</p>
 				<p>
 					So the thing you verified and the thing you acted on are not the same thing.
@@ -1765,7 +1838,7 @@ Content-Digest: sha-256=:0m6Ov9HC4/h4Tut5eAkbdhVMrHnyd27/Fk78ye/yXOk=:
 				</p>
 				<p>
 					Checking that the object's origin matches the signer's origin is the single most important validation in a federating server, and it is nowhere in the Recommendation.
-					It is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-fe34<sup><a id="cite-fepfe34-a" href="#ref-fepfe34">38</a></sup> — a DRAFT.
+					It is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-fe34<sup><a id="cite-fepfe34-a" href="#ref-fepfe34">40</a></sup> — a DRAFT.
 				</p>
 			</li>
 			<li>
@@ -1878,7 +1951,7 @@ Signature: keyId="https://example.com/users/alice#main-key",
 					It survives because it solves the forwarding problem that <strong>HTTP Signatures</strong> cannot — and nothing blessed has replaced it.
 				</p>
 				<p>
-					The intended replacement is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-8b32, Object Integrity Proofs<sup><a id="cite-fep8b32-a" href="#ref-fep8b32">39</a></sup>.
+					The intended replacement is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-8b32, Object Integrity Proofs<sup><a id="cite-fep8b32-a" href="#ref-fep8b32">41</a></sup>.
 					It is a <code>DRAFT</code>.
 				</p>
 			</li>
@@ -1894,6 +1967,43 @@ Signature: keyId="https://example.com/users/alice#main-key",
 				<p>
 					An <strong>LD Signature</strong> covers a canonicalised document rather than a transport request, so it stays valid wherever that document goes — which is the point, and also the risk.
 					A document that is signed, forwarded, and re-forwarded carries its proof with it, including to places the author never addressed.
+				</p>
+			</li>
+			<li>
+				<p><strong>The only way to find out whether a server requires a signed fetch is to try one.</strong></p>
+				<p>
+					The server usually tells you in advance, in a header nobody reads for this purpose.
+				</p>
+				<p>
+					<code>Vary</code> lists the request headers a response depends on.
+					A server whose actor document changes according to who signed the request has to say so, or a shared cache will hand the wrong body to the wrong asker.
+					So it lists <code>Signature</code>.
+				</p>
+				<p>
+					Measured on 2 servers running the same software, 30 December 2026<sup><a id="cite-m-vary-b" href="#ref-m-vary">35</a></sup>:
+				</p>
+				<figure>
+					<pre><code>
+mastodon.social  401  Vary: Accept, …, Cookie, Signature, Origin   private, no-store
+mstdn.social     200  Vary: Accept, …, Cookie, Origin              public,  max-age=180
+					</code></pre>
+					<figcaption>
+						Mastodon 5.0.4 both times. Authorized fetch on, and off.
+					</figcaption>
+				</figure>
+				<p>
+					The server running authorized fetch lists <code>Signature</code> in <code>Vary</code> and marks the body <code>private, no-store</code>.
+					The one not running it does neither.
+					That is correct <abbr title="HyperText Transfer Protocol">HTTP</abbr>, doing exactly what <code>Vary</code> is for.
+				</p>
+				<p>
+					Which gives you a cheap probe.
+					<strong>An unauthenticated <code>GET</code> whose response lists <code>Signature</code> in <code>Vary</code> is a server that will want a signature.</strong>
+					You learn that without a key, without a signed request, and without having to interpret a <code>401</code> that means 7 different things.
+				</p>
+				<p>
+					Treat it as a hint and not a contract.
+					Nothing obliges a server to send <code>Vary</code> at all — of the 6 servers I tested on another endpoint, 1 sends no caching headers whatsoever.
 				</p>
 			</li>
 			<li>
@@ -1919,7 +2029,22 @@ Signature: keyId="https://example.com/users/alice#main-key",
 					There is not, and <strong>Fedify</strong> says so directly: the instance actor is <q>the community's workaround</q> for signing requests that are not on behalf of any user, and <q>You won't find that in the spec.</q><sup><a id="cite-fedifyhard-d" href="#ref-fedifyhard">11</a></sup>
 				</p>
 				<p>
-					<strong>Mastodon</strong> puts it at <code>/actor</code>. Others put it elsewhere. You discover it by convention, or by guessing.
+					<strong>Mastodon</strong> puts it at <code>/actor</code>. Others put it elsewhere.
+				</p>
+				<p>
+					There is a specified way, and it is better than guessing: <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-d556, by Steve Bate, discovers a server-level actor by asking <strong>WebFinger</strong> about the server itself<sup><a id="cite-fepd556-a" href="#ref-fepd556">42</a></sup>.
+				</p>
+				<figure>
+					<pre><code>
+GET /.well-known/webfinger?resource=https://server.example/&amp;rel=self
+					</code></pre>
+					<figcaption>
+						The resource is the server's own <abbr title="Uniform Resource Locator">URL</abbr>, not an <code>acct:</code> address.
+					</figcaption>
+				</figure>
+				<p>
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-d556 reached <code>FINAL</code> in March 2025 — one of only 13 <abbr title="Fediverse Enhancement Proposal">FEP</abbr>s that have.
+					So the honest statement is narrower than the falsehood: there <em>is</em> a specified mechanism, it is just not what most servers do, and you cannot rely on it being there.
 				</p>
 			</li>
 			<li>
@@ -2033,7 +2158,9 @@ Signature: keyId="https://example.com/users/alice#main-key",
 			<li id="ref-mastofed">Mastodon. <cite><a target="_blank" href="https://github.com/mastodon/mastodon/blob/main/FEDERATION.md">FEDERATION.md</a></cite>.
 				<a href="#cite-mastofed-a">&#8617;</a> <a href="#cite-mastofed-b">&#8617;</a> <a href="#cite-mastofed-c">&#8617;</a>
 			</li>
-			<li id="ref-m-top100"><em>Measured.</em> The 100 largest Fediverse servers by account count, December 2026; software identified from each server's NodeInfo.
+			<li id="ref-m-top100"><em>Measured.</em> 29 December 2026.
+				The 100 largest Fediverse servers by account count, from FediDB, with software taken from each server's NodeInfo.
+				<strong>17 distinct packages:</strong> Mastodon 52, NodeBB 12, Misskey 10, Pixelfed 6, WriteFreely 4, Lemmy 3, activitypub.bot 2, PeerTube 2, and one each of Micro.blog, Alvanista, Bridgy Fed, Elektrine, Loops, Fedibird, Mobilizon, NeoDB and Pleroma.
 				<a href="#cite-m-top100-a">&#8617;</a>
 			</li>
 			<li id="ref-fep67ff">a. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/67ff/fep-67ff.md">FEP-67ff: FEDERATION.md</a></cite>. Fediverse Enhancement Proposal.
@@ -2066,16 +2193,28 @@ Signature: keyId="https://example.com/users/alice#main-key",
 			<li id="ref-as2vocab">W3C. <cite><a target="_blank" href="https://www.w3.org/TR/activitystreams-vocabulary/">Activity Vocabulary</a></cite>. W3C Recommendation, 23 May 2017.
 				<a href="#cite-as2vocab-a">&#8617;</a>
 			</li>
-			<li id="ref-m-jsonld"><em>Measured.</em> December 2026. Expansion and compaction run with <code>jsonld</code> 8.3.3 against the normative ActivityStreams context.
+			<li id="ref-m-jsonld"><em>Measured.</em> December 2026.
+				Expansion and compaction performed with the <code>jsonld</code> library, version 8.3.3, on Node.
+				All contexts were served from local copies, so no network fetch occurred during processing; the ActivityStreams context used is the one published at <code>https://www.w3.org/ns/activitystreams</code>.
 				<a href="#cite-m-jsonld-a">&#8617;</a> <a href="#cite-m-jsonld-b">&#8617;</a> <a href="#cite-m-jsonld-c">&#8617;</a> <a href="#cite-m-jsonld-d">&#8617;</a> <a href="#cite-m-jsonld-e">&#8617;</a> <a href="#cite-m-jsonld-f">&#8617;</a> <a href="#cite-m-jsonld-g">&#8617;</a> <a href="#cite-m-jsonld-h">&#8617;</a> <a href="#cite-m-jsonld-i">&#8617;</a>
 			</li>
-			<li id="ref-m-schemaorg"><em>Measured.</em> December 2026. The seven implementations publishing a <code>schema</code> prefix in their JSON-LD context; none matches schema.org's own namespace <code>https://schema.org/</code>.
+			<li id="ref-m-schemaorg"><em>Measured.</em> December 2026.
+				The implementations publishing a <code>schema</code> prefix in their JSON-LD context were examined; <strong>none binds it to schema.org's own namespace</strong> <code>https://schema.org/</code>.
+				Mastodon, for instance, binds <code>"schema": "http://schema.org#"</code> — a different scheme and a different trailing character.
 				<a href="#cite-m-schemaorg-a">&#8617;</a>
 			</li>
-			<li id="ref-m-roundtrip"><em>Measured.</em> December 2026. Eight ActivityPub documents captured from live servers, expanded and re-compacted against the normative context; none round-tripped unchanged, and <code>publicKey</code> was renamed in all seven that had one.
+			<li id="ref-m-roundtrip"><em>Measured.</em> 30 December 2026.
+				10 documents captured from live servers — Mastodon (actor, note), Lemmy (group, post), Misskey, Mobilizon, PeerTube, Pixelfed, Threads and Bridgy Fed actors — each expanded and then re-compacted with <code>jsonld</code> 8.3.3, with all contexts served from local copies.
+				Two compaction targets were tried: the document's own <code>@context</code>, and <code>https://www.w3.org/ns/activitystreams</code> alone.
+				<strong>0 of 10 round-tripped byte-identical under either target.</strong>
+				7 documents carry a <code>publicKey</code>; under ActivityStreams-only compaction all 7 lose that spelling, because <code>publicKey</code> is defined in <code>https://w3id.org/security/v1</code> and not in the ActivityStreams context.
 				<a href="#cite-m-roundtrip-a">&#8617;</a> <a href="#cite-m-roundtrip-b">&#8617;</a> <a href="#cite-m-roundtrip-c">&#8617;</a>
 			</li>
-			<li id="ref-m-qvalue"><em>Measured.</em> December 2026. <code>GET</code> of a Mastodon actor with <code>Accept: application/ld+json;q=1.0, */*;q=0.1</code> returned <code>301</code> to HTML; the same request without q-values returned the actor.
+			<li id="ref-m-qvalue"><em>Measured.</em> December 2026.
+				<code>GET</code> of a <code>mastodon.social</code> actor.
+				<code>Accept: application/ld+json</code> returned <code>200</code> and the actor document;
+				<code>Accept: application/ld+json;q=1.0, */*;q=0.1</code> returned <code>301</code> redirecting to the HTML profile page.
+				Consistent with the open issue <code>mastodon/mastodon#36215</code>.
 				<a href="#cite-m-qvalue-a">&#8617;</a> <a href="#cite-m-qvalue-b">&#8617;</a>
 			</li>
 			<li id="ref-funfedi">funfedi.dev. <cite>Support tables</cite>. The domain no longer resolves; recovered from the Internet Archive, December 2026. <em>Via funfedi's own testing across 9 implementations.</em>
@@ -2093,13 +2232,19 @@ Signature: keyId="https://example.com/users/alice#main-key",
 			<li id="ref-mastoap">Mastodon. <cite><a target="_blank" href="https://docs.joinmastodon.org/spec/activitypub/">ActivityPub — Mastodon documentation</a></cite>.
 				<a href="#cite-mastoap-a">&#8617;</a> <a href="#cite-mastoap-b">&#8617;</a>
 			</li>
-			<li id="ref-m-authfetch"><em>Measured.</em> December 2026. Unauthenticated <code>GET</code> of an actor, <code>Accept: application/activity+json</code>, against each of the 52 Mastodon servers in that top 100.
+			<li id="ref-m-authfetch"><em>Measured.</em> 29 December 2026.
+				The 100 largest Fediverse servers by account count were taken from FediDB; of these, 52 run Mastodon.
+				Each was sent an unauthenticated <code>GET</code> for its most prominent actor with <code>Accept: application/activity+json</code>.
+				<strong>24 returned <code>401</code>; 28 returned <code>200</code>.</strong>
+				<code>mastodon.social</code> and <code>mstdn.jp</code> are among the 24.
 				<a href="#cite-m-authfetch-a">&#8617;</a> <a href="#cite-m-authfetch-b">&#8617;</a>
 			</li>
 			<li id="ref-gtsfed">GoToSocial. <cite><a target="_blank" href="https://docs.gotosocial.org/en/latest/federation/">Federation — GoToSocial documentation</a></cite>.
 				<a href="#cite-gtsfed-a">&#8617;</a>
 			</li>
-			<li id="ref-m-thread"><em>Measured.</em> December 2026. One public thread of 13 posts; each post fetched anonymously from the <code>OrderedCollection</code> listing it.
+			<li id="ref-m-thread"><em>Measured.</em> 29 December 2026.
+				One public thread on <code>activitypub.space</code> (topic 989) whose <code>OrderedCollection</code> listed 13 posts; each post <abbr title="Uniform Resource Identifier">URI</abbr> was then fetched anonymously with <code>Accept: application/activity+json</code>.
+				<strong>8 of the 13 were not retrievable: 7 returned <code>401</code> and 1 returned <code>404</code></strong> for a post deleted while still listed in the collection.
 				<a href="#cite-m-thread-a">&#8617;</a> <a href="#cite-m-thread-b">&#8617;</a>
 			</li>
 			<li id="ref-fep7628">silverpill. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/7628/fep-7628.md">FEP-7628: Move actor</a></cite>. Fediverse Enhancement Proposal, FINAL (26 August 2026).
@@ -2114,17 +2259,38 @@ Signature: keyId="https://example.com/users/alice#main-key",
 			<li id="ref-rfc7033">P. Jones, G. Salgueiro, M. Jones, J. Smarr. <cite><a target="_blank" href="https://www.rfc-editor.org/rfc/rfc7033">RFC 7033: WebFinger</a></cite>. IETF, September 2013.
 				<a href="#cite-rfc7033-a">&#8617;</a> <a href="#cite-rfc7033-b">&#8617;</a>
 			</li>
-			<li id="ref-m-webfinger"><em>Measured.</em> December 2026. A nine-check WebFinger conformance suite run against six Fediverse servers; no server passed all nine.
+			<li id="ref-m-webfinger"><em>Measured.</em> 30 December 2026.
+				9 checks per server, by <code>curl</code>, with <code>User-Agent: falsehoods-research/1.0</code>: baseline query; parameter ordering; missing <code>resource</code>; malformed <code>resource</code>; nonexistent account; <code>Content-Type</code>; a <code>mailto:</code> resource; an unknown <code>rel</code>; and the <abbr title="Cross-Origin Resource Sharing">CORS</abbr> header.
+				Servers, with software and version from their own NodeInfo:
+				<code>mastodon.social</code> (mastodon/5.0.4),
+				<code>mstdn.social</code> (mastodon/5.0.4),
+				<code>misskey.io</code> (misskey/2026.7.0-io.4a-0cc67fbe1c),
+				<code>lemmy.ml</code> (lemmy/0.19.22),
+				<code>pixelfed.social</code> and <code>framatube.org</code> (NodeInfo unreadable at time of test; PeerTube in the latter case).
+				<strong>Results:</strong> <code>mailto:</code> accepted by 0 of 6 (all returned 400 or 404);
+				<abbr title="Cross-Origin Resource Sharing">CORS</abbr> header present on 3 of 6 (misskey.io, pixelfed.social, framatube.org — absent on both Mastodon servers and on lemmy.ml);
+				<code>application/jrd+json</code> served by 4 of 6, with pixelfed.social and framatube.org serving <code>application/json</code>.
 				<a href="#cite-m-webfinger-a">&#8617;</a> <a href="#cite-m-webfinger-b">&#8617;</a>
 			</li>
-			<li id="ref-m-threads"><em>Measured.</em> December 2026. WebFinger, host-meta, NodeInfo and actor fetches against <code>threads.net</code>.
+			<li id="ref-m-threads"><em>Measured.</em> 29 December 2026.
+				WebFinger at <code>threads.net</code> resolves and returns a <code>rel="self"</code> link, but fetching that actor returns <code>404</code> with <code>{"success":false,"error":"Not found"}</code>.
+				No NodeInfo is served, and <code>/.well-known/host-meta</code> redirects to a <code>404</code>.
 				<a href="#cite-m-threads-a">&#8617;</a>
+			</li>
+			<li id="ref-fep2c59">Evan Prodromou. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/2c59/fep-2c59.md">FEP-2c59: Discovery of a Webfinger address from an ActivityPub actor</a></cite>. Fediverse Enhancement Proposal, DRAFT (received 4 January 2024).
+				<a href="#cite-fep2c59-a">&#8617;</a>
 			</li>
 			<li id="ref-swicgwf">W3C Social Web Incubator Community Group. <cite>WebFinger and ActivityPub</cite>. Non-normative report.
 				<a href="#cite-swicgwf-a">&#8617;</a>
 			</li>
-			<li id="ref-m-bridgy"><em>Measured.</em> December 2026. WebFinger and actor fetches against Bridgy Fed (<code>bsky.brid.gy</code>, <code>fed.brid.gy</code>).
+			<li id="ref-m-bridgy"><em>Measured.</em> 29 December 2026.
+				<code>GET https://bsky.brid.gy/.well-known/webfinger?resource=acct:snarfed.bsky.social@bsky.brid.gy</code> returned <code>200</code>, with an actor <code>id</code> of <code>https://bsky.brid.gy/ap/did:plc:3ljmtyyjqcjee2kpewgsifvb</code>.
+				The response carries 2 <code>rel="self"</code> links differing only in <code>type</code>, 3 <code>profile-page</code> links (including <code>https://asdf.com/</code> and <code>https://example.com/</code>), and the non-RFC-7033 relations <code>canonical_uri</code>, <code>inbox</code> and <code>sharedInbox</code>.
+				<code>GET https://fed.brid.gy/ap/@snarfed@indieweb.social</code> returned <code>200</code>.
 				<a href="#cite-m-bridgy-a">&#8617;</a> <a href="#cite-m-bridgy-b">&#8617;</a> <a href="#cite-m-bridgy-c">&#8617;</a>
+			</li>
+			<li id="ref-m-vary"><em>Measured.</em> 30 December 2026. <code>Vary</code> and <code>Cache-Control</code> response headers recorded for a WebFinger query and for an actor <code>GET</code> with <code>Accept: application/activity+json</code>, against the same six servers listed above. Mastodon 5.0.4 on <code>mastodon.social</code> (authorized fetch enabled, actor returns <code>401</code>) and on <code>mstdn.social</code> (not enabled, actor returns <code>200</code>).
+				<a href="#cite-m-vary-a">&#8617;</a> <a href="#cite-m-vary-b">&#8617;</a>
 			</li>
 			<li id="ref-rfc7565">P. Saint-Andre. <cite><a target="_blank" href="https://www.rfc-editor.org/rfc/rfc7565">RFC 7565: The 'acct' URI Scheme</a></cite>. IETF, May 2015.
 				<a href="#cite-rfc7565-a">&#8617;</a>
@@ -2143,6 +2309,9 @@ Signature: keyId="https://example.com/users/alice#main-key",
 			</li>
 			<li id="ref-fep8b32">silverpill. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/8b32/fep-8b32.md">FEP-8b32: Object Integrity Proofs</a></cite>. Fediverse Enhancement Proposal, DRAFT.
 				<a href="#cite-fep8b32-a">&#8617;</a>
+			</li>
+			<li id="ref-fepd556">Steve Bate. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/d556/fep-d556.md">FEP-d556: Server-Level Actor Discovery Using WebFinger</a></cite>. Fediverse Enhancement Proposal, FINAL (15 March 2025).
+				<a href="#cite-fepd556-a">&#8617;</a>
 			</li>
 		</ol>
 	</section>
