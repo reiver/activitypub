@@ -983,8 +983,8 @@ acct:alice@example.com    ← the acct URI (RFC 7565)
 					It is <em>a</em> <abbr title="Uniform Resource Identifier">URI</abbr>. <abbr title="Request For Comments">RFC</abbr> 7033 does not require any particular scheme — <code>acct:</code> is the one the <strong>Fediverse</strong> uses, but <code>https:</code>, <code>mailto:</code> and others are all legal.
 				</p>
 				<p>
-					Of 15 servers I tested across 13 software packages, <mark>only 1 — PieFed — answers a <code>mailto:</code> query</mark><sup><a id="cite-m-webfinger-a" href="#ref-m-webfinger">31</a></sup>.
-					The rest return <code>400</code> or <code>404</code>, and <strong>WriteFreely</strong> returns <code>500</code>.
+					Of 15 servers I tested across 13 software packages, <mark>not one answers a <code>mailto:</code> query</mark><sup><a id="cite-m-webfinger-a" href="#ref-m-webfinger">31</a></sup>.
+					Most return <code>400</code> or <code>404</code>; <strong>WriteFreely</strong> returns <code>500</code>; and <strong>PieFed</strong> returns <code>200</code> with an empty body, which is not the same as answering.
 				</p>
 			</li>
 			<li>
@@ -1009,15 +1009,38 @@ loops.video           loops/1.0.0-beta.15         404  jrd+json           yes
 fedia.io              mbin/1.11.2                 404  jrd+json           yes
 app.wafrn.net         wafrn/2027.01.01-DEV        404  jrd+json           yes
 libranet.de           friendica/2026.08-rc        404  jrd+json           yes
-piefed.social         piefed/1.9.10               200  jrd+json           yes
+piefed.social         piefed/1.9.10              200*  jrd+json           yes
 					</code></pre>
 					<figcaption>
 						<abbr title="Request For Comments">RFC</abbr> 7033 wants <code>200</code> for the <code>mailto:</code> query, <code>application/jrd+json</code>, and the <abbr title="Cross-Origin Resource Sharing">CORS</abbr> header.
+						<br />
+						* PieFed's <code>200</code> is not an answer — see below.
 					</figcaption>
 				</figure>
 				<p>
-					<mark>1 of the 15 answers a <code>mailto:</code> query at all</mark> — PieFed.
-					<abbr title="Request For Comments">RFC</abbr> 7033 is explicit that the <code>resource</code> parameter is a <abbr title="Uniform Resource Identifier">URI</abbr> and does not restrict the scheme; 14 of 15 reject it anyway, and <strong>WriteFreely</strong> rejects it with a <code>500</code>, which is a server error rather than a refusal.
+					<mark>0 of the 15 answer a <code>mailto:</code> query.</mark>
+					<abbr title="Request For Comments">RFC</abbr> 7033 is explicit that <code>resource</code> is a <abbr title="Uniform Resource Identifier">URI</abbr> and does not restrict its scheme. 14 of the 15 reject one anyway, and <strong>WriteFreely</strong> rejects it with a <code>500</code> — a server error rather than a refusal.
+				</p>
+				<p>
+					The fifteenth is more interesting, and it is why that <code>200</code> carries an asterisk.
+					<strong>PieFed</strong> returns <code>200</code> — with an empty body.
+					It does the same for a nonexistent account, for a malformed resource, and for the literal string <code>garbage</code>:
+				</p>
+				<figure>
+					<pre><code>
+?resource=acct:rimu@piefed.social                 200   {"subject":"acct:rimu@piefed.social", …}
+?resource=acct:zzz-no-such-user-9x8y7z@piefed…    200   (empty body)
+?resource=mailto:rimu@piefed.social               200   (empty body)
+?resource=%%%%                                    200   (empty body)
+?resource=garbage                                 200   (empty body)
+					</code></pre>
+					<figcaption>
+						PieFed 1.9.10, 30 December 2026.
+					</figcaption>
+				</figure>
+				<p>
+					So it is not accepting the <code>mailto:</code> query.
+					It is reporting success for a resource it did not resolve — which is worse than a <code>404</code>, because a client that checks the status code and not the body will believe it got an answer.
 				</p>
 				<p>
 					<mark>4 of the 15 serve the wrong content type</mark>, all of them <code>application/json</code> rather than <code>application/jrd+json</code>.
@@ -2407,6 +2430,7 @@ GET /.well-known/webfinger?resource=https://server.example/&amp;rel=self
 				For each server a <code>200</code>-answering local account was discovered first, falling back to the server's instance actor.
 				Checks shown: a <code>mailto:</code> <code>resource</code> (RFC 7033 permits any URI scheme); the response <code>Content-Type</code>; and the presence of <code>Access-Control-Allow-Origin</code>.
 				Servers: <code>mastodon.social</code>, <code>mstdn.social</code> (mastodon/5.0.4), <code>mastodon.online</code> (mastodon/5.1.0-nightly.2026-12-18), <code>lemmy.ml</code> (lemmy/0.19.22), <code>blog.kuba-orlik.name</code> (writefreely/0.13.1), <code>pixelfed.social</code> (pixelfed), <code>framatube.org</code> and <code>peertube.uno</code> (peertube), <code>community.nodebb.org</code> (NodeBB/4.17.4), <code>misskey.io</code> (misskey/2026.7.0-io.4a), <code>loops.video</code> (loops/1.0.0-beta.15), <code>fedia.io</code> (mbin/1.11.2), <code>app.wafrn.net</code> (wafrn/2027.01.01-DEV), <code>libranet.de</code> (friendica/2026.08-rc-1609), <code>piefed.social</code> (piefed/1.9.10).
+				PieFed returns <code>200</code> with an empty body for any resource it does not resolve &mdash; verified against a nonexistent account, a malformed resource and the literal string <code>garbage</code> &mdash; so its <code>200</code> on the <code>mailto:</code> query is not a pass.
 				Reached but not testable, because no WebFinger-answering account could be discovered without credentials: <code>spinster.xyz</code> (pleroma/2.6.50), <code>hub.netzgemeinde.eu</code> (hubzilla/12.0), <code>fe.disroot.org</code> (akkoma/3.20.1), <code>friendica.world</code> (friendica/2026.05-1595), <code>neodb.social</code> (neodb/0.22.1).
 				<code>firefish.social</code> served HTML and no NodeInfo, so no live Firefish instance was tested.
 				<a href="#cite-m-webfinger-a">&#8617;</a> <a href="#cite-m-webfinger-b">&#8617;</a>
