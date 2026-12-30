@@ -117,7 +117,7 @@
 				</p>
 				<p>
 					In December 2026 I took the 100 largest Fediverse servers by account count and asked each what it was running.
-					<mark>They ran 17 distinct software packages.</mark><sup><a id="cite-m-top100-a" href="#ref-m-top100">3</a></sup>
+					<mark>They ran 17 distinct software packages</mark><sup><a id="cite-m-packages-a" href="#ref-m-packages">3</a></sup>.<sup><a id="cite-m-top100-a" href="#ref-m-top100">4</a></sup>
 					<strong>Mastodon</strong> was 52 of the 100 — the largest share, and not a majority.
 				</p>
 				<p>
@@ -137,7 +137,7 @@
 				</p>
 				<p>
 					This is what <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-67ff exists for.
-					It asks each implementation to publish a <code>FEDERATION.md</code><sup><a id="cite-fep67ff-a" href="#ref-fep67ff">4</a></sup> saying what it actually does — which is only necessary because the name of the protocol does not tell you.
+					It asks each implementation to publish a <code>FEDERATION.md</code><sup><a id="cite-fep67ff-a" href="#ref-fep67ff">5</a></sup> saying what it actually does — which is only necessary because the name of the protocol does not tell you.
 				</p>
 			</li>
 			<li>
@@ -145,7 +145,7 @@
 				<p>
 					Possibly none is.
 					Steve Bate, on <strong>SocialHub</strong> in 2024:
-					<q>I don't know of any pure ActivityPub software that's fully compliant with the spec. If you do, let me know because I'm sincerely curious what that might look like.</q><sup><a id="cite-sh4534-a" href="#ref-sh4534">5</a></sup>
+					<q>I don't know of any pure ActivityPub software that's fully compliant with the spec. If you do, let me know because I'm sincerely curious what that might look like.</q><sup><a id="cite-sh4534-a" href="#ref-sh4534">6</a></sup>
 				</p>
 				<p>
 					Nobody contradicted him in the thread.
@@ -156,7 +156,7 @@
 				<p>
 					Client-to-server — half the specification, specified in full — is essentially unimplemented by the large servers.
 					From a <strong>FediForum</strong> session:
-					<q>Mastodon itself does not implement C2S. Mastodon API therefore is the de facto C2S standard.</q><sup><a id="cite-fediforum-a" href="#ref-fediforum">6</a></sup>
+					<q>Mastodon itself does not implement C2S. Mastodon API therefore is the de facto C2S standard.</q><sup><a id="cite-fediforum-a" href="#ref-fediforum">7</a></sup>
 				</p>
 				<p>
 					So the client <abbr title="Application Programming Interface">API</abbr> that the ecosystem actually uses is one that is not in any specification, defined by one implementation, and copied by the others.
@@ -166,11 +166,11 @@
 				<p><strong>ActivityPub is finished. It became a W3C Recommendation in 2018.</strong></p>
 				<p>
 					It is being revised right now.
-					<strong>ActivityPub</strong> 1.1 was published as a <abbr title="World Wide Web Consortium">W3C</abbr> Working Draft on the 18th of December, 2026.<sup><a id="cite-ap11-a" href="#ref-ap11">7</a></sup>
+					<strong>ActivityPub</strong> 1.1 was published as a <abbr title="World Wide Web Consortium">W3C</abbr> Working Draft on the 18th of December, 2026.<sup><a id="cite-ap11-a" href="#ref-ap11">8</a></sup>
 				</p>
 				<p>
 					And the revision is not cosmetic.
-					The changelog classes <mark>11 corrections as <em>Class 3</em> — conformance-affecting</mark>.<sup><a id="cite-ap11log-a" href="#ref-ap11log">8</a></sup>
+					The changelog classes <mark>11 corrections as <em>Class 3</em> — conformance-affecting</mark>.<sup><a id="cite-ap11log-a" href="#ref-ap11log">9</a></sup>
 					Among them: the retraction of <code>"id": null</code>, the retraction of the rule that <code>null</code> means <em>delete this field</em>, a fix to §7.5 naming the wrong collection, and a <code>MUST</code> relaxed to <code>SHOULD</code> in delivery.
 				</p>
 				<p>
@@ -217,7 +217,7 @@
 				</p>
 				<p>
 					A real example.
-					For some time <strong>Fedify</strong> emitted <code>as:Public</code> — which is what a correct <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> compactor produces — and <strong>Lemmy</strong> dropped every one of those posts with <code>{"error":"object_is_not_public"}</code>.<sup><a id="cite-lemmy6465-a" href="#ref-lemmy6465">9</a></sup>
+					For some time <strong>Fedify</strong> emitted <code>as:Public</code> — which is what a correct <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> compactor produces — and <strong>Lemmy</strong> dropped every one of those posts with <code>{"error":"object_is_not_public"}</code>.<sup><a id="cite-lemmy6465-a" href="#ref-lemmy6465">10</a></sup>
 					The posts simply did not appear.
 					It took a bug report to notice.
 				</p>
@@ -260,7 +260,7 @@
 					The context everyone uses is <code>https://www.w3.org/ns/activitystreams</code> — the <strong>ActivityStreams</strong> one.
 				</p>
 				<p>
-					There is no ActivityPub context document, which is why <code>inbox</code>, <code>outbox</code>, <code>followers</code>, <code>following</code> and <code>liked</code> — all ActivityPub's own properties — are defined in the <em>ActivityStreams</em> context, several of them mapped outside the ActivityStreams namespace entirely<sup><a id="cite-ascontext-a" href="#ref-ascontext">10</a></sup>.
+					There is no ActivityPub context document, which is why <code>inbox</code>, <code>outbox</code>, <code>followers</code>, <code>following</code> and <code>liked</code> — all ActivityPub's own properties — are defined in the <em>ActivityStreams</em> context, several of them mapped outside the ActivityStreams namespace entirely<sup><a id="cite-ascontext-a" href="#ref-ascontext">11</a></sup>.
 				</p>
 				<p>
 					<strong>ActivityPub</strong> 1.1 still refers to <q>the ActivityPub context</q>. There is no such thing.
@@ -280,7 +280,7 @@
 				<p><strong>So the context loader is a parsing detail.</strong></p>
 				<p>
 					It is a security boundary.
-					An unrestricted loader will fetch whatever a hostile document names — including <code>http://169.254.169.254/</code> and anything else inside your network<sup><a id="cite-fedifyhard-a" href="#ref-fedifyhard">11</a></sup>. <em>Via Fedify.</em>
+					An unrestricted loader will fetch whatever a hostile document names — including <code>http://169.254.169.254/</code> and anything else inside your network<sup><a id="cite-fedifyhard-a" href="#ref-fedifyhard">12</a></sup>. <em>Via Fedify.</em>
 				</p>
 				<p>
 					And a restricted loader has the opposite problem: a document naming a context you do not have cannot be processed correctly, and you have to decide between rejecting it and reading it wrong.
@@ -296,7 +296,7 @@
 			<li>
 				<p><strong>ActivityPub uses JSON-LD 1.1.</strong></p>
 				<p>
-					<strong>ActivityStreams</strong> §2.1 pins the <em>1.0</em> algorithms — it requires output <q>consistent with what would be produced by the standard JSON-LD 1.0 Processing Algorithms and API Compaction Algorithm</q><sup><a id="cite-as2core-a" href="#ref-as2core">12</a></sup>.
+					<strong>ActivityStreams</strong> §2.1 pins the <em>1.0</em> algorithms — it requires output <q>consistent with what would be produced by the standard JSON-LD 1.0 Processing Algorithms and API Compaction Algorithm</q><sup><a id="cite-as2core-a" href="#ref-as2core">13</a></sup>.
 				</p>
 				<p>
 					<abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> 1.1 has been a Recommendation since 2020.
@@ -307,7 +307,7 @@
 				<p><strong><code>@context</code> and <code>context</code> are related.</strong></p>
 				<p>
 					They are unrelated.
-					One is a <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> keyword; the other is an ordinary <strong>ActivityStreams</strong> property<sup><a id="cite-as2vocab-a" href="#ref-as2vocab">13</a></sup>.
+					One is a <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> keyword; the other is an ordinary <strong>ActivityStreams</strong> property<sup><a id="cite-as2vocab-a" href="#ref-as2vocab">14</a></sup>.
 					And they will appear in the same document.
 				</p>
 				<figure>
@@ -327,7 +327,7 @@
 					</figcaption>
 				</figure>
 				<p>
-					Expanding that document shows how little they have to do with each other<sup><a id="cite-m-jsonld-a" href="#ref-m-jsonld">14</a></sup>:
+					Expanding that document shows how little they have to do with each other<sup><a id="cite-m-jsonld-a" href="#ref-m-jsonld">15</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -360,7 +360,7 @@
 					This is what the <strong>ActivityStreams</strong> specification itself implies, and it is not what happens.
 				</p>
 				<p>
-					I expanded a document with an undefined <code>sensitive</code> property<sup><a id="cite-m-jsonld-b" href="#ref-m-jsonld">14</a></sup>:
+					I expanded a document with an undefined <code>sensitive</code> property<sup><a id="cite-m-jsonld-b" href="#ref-m-jsonld">15</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -385,7 +385,7 @@
 				<p><strong>Then declaring my extension in <code>@context</code> makes it survive properly.</strong></p>
 				<p>
 					Declaring it changes what happens, but not in the direction you want.
-					A <em>declared</em> term expands to a full <abbr title="Internationalized Resource Identifier">IRI</abbr>; an <em>undeclared</em> one stays a blank node<sup><a id="cite-m-jsonld-c" href="#ref-m-jsonld">14</a></sup>:
+					A <em>declared</em> term expands to a full <abbr title="Internationalized Resource Identifier">IRI</abbr>; an <em>undeclared</em> one stays a blank node<sup><a id="cite-m-jsonld-c" href="#ref-m-jsonld">15</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -410,10 +410,10 @@
 				<p><strong>Aliasing a term in my <code>@context</code> is harmless — it is just a rename.</strong></p>
 				<p>
 					An alias changes the predicate, and therefore the meaning.
-					<code>inbox</code> in the normative context is <code>ldp:inbox</code>, from the Linked Data Platform vocabulary — <em>not</em> <code>as:inbox</code>, which is a different property that nothing will read as your inbox<sup><a id="cite-ascontext-b" href="#ref-ascontext">10</a></sup>.
+					<code>inbox</code> in the normative context is <code>ldp:inbox</code>, from the Linked Data Platform vocabulary — <em>not</em> <code>as:inbox</code>, which is a different property that nothing will read as your inbox<sup><a id="cite-ascontext-b" href="#ref-ascontext">11</a></sup>.
 				</p>
 				<p>
-					trwnh calls the general practice <q>namesquatting</q>: <q>whoever is first to using a term can prevent others from using it without consequences</q><sup><a id="cite-sh4534-b" href="#ref-sh4534">5</a></sup>.
+					trwnh calls the general practice <q>namesquatting</q>: <q>whoever is first to using a term can prevent others from using it without consequences</q><sup><a id="cite-sh4534-b" href="#ref-sh4534">6</a></sup>.
 				</p>
 			</li>
 			<li>
@@ -427,7 +427,7 @@
 					So <code>schema:value</code> in a Mastodon document is <code>http://schema.org#value</code>, which is not a schema.org term at all.
 				</p>
 				<p>
-					I checked the 7 implementations that publish such a context. <mark>0 of 7 spell it the way schema.org does</mark><sup><a id="cite-m-schemaorg-a" href="#ref-m-schemaorg">15</a></sup>.
+					I checked the 7 implementations that publish such a context. <mark>0 of 7 spell it the way schema.org does</mark><sup><a id="cite-m-schemaorg-a" href="#ref-m-schemaorg">16</a></sup>.
 					The misspelling is now the interoperable choice, and fixing it would break things.
 				</p>
 			</li>
@@ -438,7 +438,7 @@
 				</p>
 				<p>
 					trwnh, on what actually goes wrong:
-					<q>some fedi implementations will get confused because they only check the first type… because they completely panic when they see <code>type</code> as an array, even though this is a perfectly normal thing to do</q><sup><a id="cite-sh4534-c" href="#ref-sh4534">5</a></sup>.
+					<q>some fedi implementations will get confused because they only check the first type… because they completely panic when they see <code>type</code> as an array, even though this is a perfectly normal thing to do</q><sup><a id="cite-sh4534-c" href="#ref-sh4534">6</a></sup>.
 				</p>
 				<p>
 					So you must accept both an array and a string, and — because others cannot — you should emit a single string.
@@ -450,7 +450,7 @@
 					They are equivalent to a <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processor, and not to the <abbr title="JavaScript Object Notation">JSON</abbr> parsers most implementations actually use.
 				</p>
 				<p>
-					And a round-trip does not preserve what you wrote<sup><a id="cite-m-jsonld-d" href="#ref-m-jsonld">14</a></sup>:
+					And a round-trip does not preserve what you wrote<sup><a id="cite-m-jsonld-d" href="#ref-m-jsonld">15</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -486,7 +486,7 @@
 					The one that is ordered is <code>orderedItems</code>, which the context declares <code>"@container": "@list"</code>.
 				</p>
 				<p>
-					And this has a consequence nobody expects. <code>items</code> and <code>orderedItems</code> are <em>the same predicate</em> — both <code>as:items</code> — but they handle duplicates differently<sup><a id="cite-m-jsonld-e" href="#ref-m-jsonld">14</a></sup>:
+					And this has a consequence nobody expects. <code>items</code> and <code>orderedItems</code> are <em>the same predicate</em> — both <code>as:items</code> — but they handle duplicates differently<sup><a id="cite-m-jsonld-e" href="#ref-m-jsonld">15</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -506,7 +506,7 @@
 				<p>
 					I took 10 <strong>ActivityPub</strong> documents captured from live servers and put each through expansion and compaction.
 					<mark>0 of the 10 came back unchanged</mark> — under either compaction target.
-					<code>publicKey</code> was renamed in all 7 that had one<sup><a id="cite-m-roundtrip-a" href="#ref-m-roundtrip">16</a></sup>.
+					<code>publicKey</code> was renamed in all 7 that had one<sup><a id="cite-m-roundtrip-a" href="#ref-m-roundtrip">17</a></sup>.
 				</p>
 				<p>
 					This is the single most consequential fact in this section, because it means the document you verified a signature over and the document you process are not the same document — which is the subject of its own falsehood under <a href="#security">Security</a>.
@@ -516,7 +516,7 @@
 				<p><strong><code>"closed": true</code> means the poll is closed.</strong></p>
 				<p>
 					<code>closed</code> is declared in the context as an <code>xsd:dateTime</code>.
-					Give it a boolean and a processor types the boolean as a date<sup><a id="cite-m-jsonld-f" href="#ref-m-jsonld">14</a></sup>:
+					Give it a boolean and a processor types the boolean as a date<sup><a id="cite-m-jsonld-f" href="#ref-m-jsonld">15</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -539,7 +539,7 @@
 				<p><strong><code>"id": null</code> is fine — it just means no id.</strong></p>
 				<p>
 					It is a syntax error.
-					A conformant processor throws<sup><a id="cite-m-jsonld-g" href="#ref-m-jsonld">14</a></sup>:
+					A conformant processor throws<sup><a id="cite-m-jsonld-g" href="#ref-m-jsonld">15</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -551,7 +551,7 @@ Error: Invalid JSON-LD syntax; "@id" value must a string.
 					</code></pre>
 				</figure>
 				<p>
-					The 2018 Recommendation permitted it. <strong>ActivityPub</strong> 1.1 retracts it, and classes the retraction as conformance-affecting<sup><a id="cite-ap11log-b" href="#ref-ap11log">8</a></sup>.
+					The 2018 Recommendation permitted it. <strong>ActivityPub</strong> 1.1 retracts it, and classes the retraction as conformance-affecting<sup><a id="cite-ap11log-b" href="#ref-ap11log">9</a></sup>.
 				</p>
 			</li>
 			<li>
@@ -606,7 +606,7 @@ Error: Invalid JSON-LD syntax; "@id" value must a string.
 				<p>
 					Now the falsehood.
 					<strong>ActivityStreams</strong> §5.1 does say it, in as many words:
-					<q>Specifically, Compact URIs can be used anywhere an IRI (or URI) value is expected.</q><sup><a id="cite-as2core-b" href="#ref-as2core">12</a></sup>
+					<q>Specifically, Compact URIs can be used anywhere an IRI (or URI) value is expected.</q><sup><a id="cite-as2core-b" href="#ref-as2core">13</a></sup>
 				</p>
 				<p>
 					And then, 2 paragraphs later, the same section says the opposite:
@@ -648,7 +648,7 @@ Error: Invalid JSON-LD syntax; "@id" value must a string.
 				<p><strong>Asking for JSON-LD gets me JSON-LD.</strong></p>
 				<p>
 					Not reliably.
-					I asked <strong>Mastodon</strong> for an actor with an ordinary preference-weighted header<sup><a id="cite-m-qvalue-a" href="#ref-m-qvalue">17</a></sup>:
+					I asked <strong>Mastodon</strong> for an actor with an ordinary preference-weighted header<sup><a id="cite-m-qvalue-a" href="#ref-m-qvalue">18</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -671,11 +671,11 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 				</p>
 				<p>
 					nutomic, who maintains <strong>Lemmy</strong>:
-					<q>Based on my experience developing Lemmy, there is absolutely zero benefit to JSON-LD.</q><sup><a id="cite-sh4534-d" href="#ref-sh4534">5</a></sup>
+					<q>Based on my experience developing Lemmy, there is absolutely zero benefit to JSON-LD.</q><sup><a id="cite-sh4534-d" href="#ref-sh4534">6</a></sup>
 				</p>
 				<p>
 					And trwnh, from the other direction, on implementations that check whether the ActivityStreams <abbr title="Uniform Resource Locator">URL</abbr> is present in <code>@context</code>:
-					<q>JSON-LD and @context is more of a cargo cult than something they actually understand</q><sup><a id="cite-sh4534-e" href="#ref-sh4534">5</a></sup>.
+					<q>JSON-LD and @context is more of a cargo cult than something they actually understand</q><sup><a id="cite-sh4534-e" href="#ref-sh4534">6</a></sup>.
 				</p>
 			</li>
 			<li>
@@ -705,7 +705,7 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 				</p>
 				<p>
 					That is not what a <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processor does.
-					I ran all 3 through the normative context (December 2026)<sup><a id="cite-m-jsonld-h" href="#ref-m-jsonld">14</a></sup>:
+					I ran all 3 through the normative context (December 2026)<sup><a id="cite-m-jsonld-h" href="#ref-m-jsonld">15</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -720,7 +720,7 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 				</p>
 				<p>
 					The reason is in the context.
-					<code>to</code> and <code>cc</code> are declared <code>"@type": "@id"</code> — an <abbr title="Internationalized Resource Identifier">IRI</abbr> reference — and not <code>"@type": "@vocab"</code>, which is what would make a bare vocabulary term resolve.<sup><a id="cite-ascontext-c" href="#ref-ascontext">10</a></sup>
+					<code>to</code> and <code>cc</code> are declared <code>"@type": "@id"</code> — an <abbr title="Internationalized Resource Identifier">IRI</abbr> reference — and not <code>"@type": "@vocab"</code>, which is what would make a bare vocabulary term resolve.<sup><a id="cite-ascontext-c" href="#ref-ascontext">11</a></sup>
 					<strong>ActivityPub</strong> 1.1 keeps the sentence anyway.
 				</p>
 			</li>
@@ -732,7 +732,7 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 				</p>
 				<p>
 					This was measured by the <em>funfedi.dev</em> support tables, which sent the same activity to 9 servers and recorded what each did.
-					<code>Public</code> was accepted by Akkoma, Mastodon, Misskey, Mitra and Sharkey — and rejected by <strong>Friendica</strong>, <strong>GoToSocial</strong>, <strong>Hollo</strong> and <strong>Pleroma</strong>.<sup><a id="cite-funfedi-a" href="#ref-funfedi">18</a></sup>
+					<code>Public</code> was accepted by Akkoma, Mastodon, Misskey, Mitra and Sharkey — and rejected by <strong>Friendica</strong>, <strong>GoToSocial</strong>, <strong>Hollo</strong> and <strong>Pleroma</strong>.<sup><a id="cite-funfedi-a" href="#ref-funfedi">19</a></sup>
 				</p>
 				<p>
 					(The <em>funfedi.dev</em> domain no longer resolves.
@@ -747,12 +747,12 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 				</p>
 				<p>
 					And this is not a hypothetical.
-					In April 2026 <strong>Fedify</strong><sup><a id="cite-fedify710-a" href="#ref-fedify710">19</a></sup> was emitting <code>as:Public</code> — which is what a correct <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> compactor emits — and <strong>Lemmy</strong> was silently dropping the posts with <code>{"error":"object_is_not_public"}</code>.
-					The Lemmy bug is LemmyNet/lemmy#6465; the fix is #6466<sup><a id="cite-lemmy6466-a" href="#ref-lemmy6466">20</a></sup>, merged 2 days later.
+					In April 2026 <strong>Fedify</strong><sup><a id="cite-fedify710-a" href="#ref-fedify710">20</a></sup> was emitting <code>as:Public</code> — which is what a correct <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> compactor emits — and <strong>Lemmy</strong> was silently dropping the posts with <code>{"error":"object_is_not_public"}</code>.
+					The Lemmy bug is LemmyNet/lemmy#6465; the fix is #6466<sup><a id="cite-lemmy6466-a" href="#ref-lemmy6466">21</a></sup>, merged 2 days later.
 				</p>
 				<p>
 					<strong>NodeBB</strong> had the same bug, found a year earlier, and only because one implementation sent the compacted form:
-					<q>Helge's is the first implementation encountered that doesn't send the full address.</q><sup><a id="cite-nodebb-a" href="#ref-nodebb">21</a></sup>
+					<q>Helge's is the first implementation encountered that doesn't send the full address.</q><sup><a id="cite-nodebb-a" href="#ref-nodebb">22</a></sup>
 				</p>
 			</li>
 			<li>
@@ -763,18 +763,18 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 				</p>
 				<p>
 					<strong>ActivityStreams</strong> §2.1 requires a document to be
-					<q>consistent with what would be produced by the standard <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> 1.0 Processing Algorithms and <abbr title="Application Programming Interface">API</abbr> Compaction Algorithm</q>.<sup><a id="cite-as2core-c" href="#ref-as2core">12</a></sup>
+					<q>consistent with what would be produced by the standard <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> 1.0 Processing Algorithms and <abbr title="Application Programming Interface">API</abbr> Compaction Algorithm</q>.<sup><a id="cite-as2core-c" href="#ref-as2core">13</a></sup>
 					Compaction turns the full <abbr title="Internationalized Resource Identifier">IRI</abbr> into <code>as:Public</code>.
 					Every time.
 				</p>
 				<p>
 					The <abbr title="World Wide Web Consortium">W3C</abbr>'s own changelog for <strong>ActivityPub</strong> 1.1 confirms it, changing every example:
-					<q>All uses of the Public collection in examples are changed from the full <abbr title="Uniform Resource Locator">URL</abbr> <code>https://www.w3.org/ns/activitystreams#Public</code> to the prefixed <abbr title="Uniform Resource Locator">URL</abbr> <code>as:Public</code>, as they would be in a properly compacted <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> document.</q><sup><a id="cite-ap11log-c" href="#ref-ap11log">8</a></sup>
+					<q>All uses of the Public collection in examples are changed from the full <abbr title="Uniform Resource Locator">URL</abbr> <code>https://www.w3.org/ns/activitystreams#Public</code> to the prefixed <abbr title="Uniform Resource Locator">URL</abbr> <code>as:Public</code>, as they would be in a properly compacted <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> document.</q><sup><a id="cite-ap11log-c" href="#ref-ap11log">9</a></sup>
 				</p>
 				<p>
 					I.e., the form that always works is the form you are not supposed to send.
 					That is the whole problem in one line.
-					Fedify's fix was to add a function that un-compacts it again before sending.<sup><a id="cite-fedify710-b" href="#ref-fedify710">19</a></sup>
+					Fedify's fix was to add a function that un-compacts it again before sending.<sup><a id="cite-fedify710-b" href="#ref-fedify710">20</a></sup>
 				</p>
 			</li>
 			<li>
@@ -792,7 +792,7 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 				<p>
 					This is the general shape of the thing.
 					<strong>Mastodon</strong>'s 5 visibility levels — public, unlisted, followers-only, limited, direct — are all <em>derived</em> from which of <code>to</code> and <code>cc</code> the public address is in, and from which recipients also appear in <code>tag</code> as a <code>Mention</code>.
-					See <strong>Mastodon</strong>'s ActivityPub documentation.<sup><a id="cite-mastoap-a" href="#ref-mastoap">22</a></sup>
+					See <strong>Mastodon</strong>'s ActivityPub documentation.<sup><a id="cite-mastoap-a" href="#ref-mastoap">23</a></sup>
 				</p>
 			</li>
 			<li>
@@ -816,17 +816,17 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 				<p>
 					Much of the network does not do this.
 					In December 2026 I took the 100 largest Fediverse servers by account count, and tried to fetch an actor from each of the 52 running <strong>Mastodon</strong>, unauthenticated, with <code>Accept: application/activity+json</code>.
-					<mark>24 of the 52 — 46% — returned <code>401</code>.</mark><sup><a id="cite-m-authfetch-a" href="#ref-m-authfetch">23</a></sup>
+					<mark>24 of the 52 — 46% — returned <code>401</code>.</mark><sup><a id="cite-m-authfetch-a" href="#ref-m-authfetch">24</a></sup>
 				</p>
 				<p>
 					That is <em>authorized fetch</em>, also called <em>secure mode</em>.
 					It appears in no specification.
-					<strong>GoToSocial</strong> goes further and requires a signature on every server-to-server <code>GET</code> and <code>POST</code>, with no option to turn it off.<sup><a id="cite-gtsfed-a" href="#ref-gtsfed">24</a></sup>
+					<strong>GoToSocial</strong> goes further and requires a signature on every server-to-server <code>GET</code> and <code>POST</code>, with no option to turn it off.<sup><a id="cite-gtsfed-a" href="#ref-gtsfed">25</a></sup>
 				</p>
 				<p>
 					And it is not only actors.
 					I picked one public thread on a public forum, took the 13 posts its <code>OrderedCollection</code> listed, and fetched each one anonymously.
-					<mark>8 of the 13 were unreadable</mark><sup><a id="cite-m-thread-a" href="#ref-m-thread">25</a></sup> — 7 returned <code>401</code>, and 1 returned <code>404</code> because the post had been deleted while the collection still listed it.
+					<mark>8 of the 13 were unreadable</mark><sup><a id="cite-m-thread-a" href="#ref-m-thread">26</a></sup> — 7 returned <code>401</code>, and 1 returned <code>404</code> because the post had been deleted while the collection still listed it.
 				</p>
 			</li>
 		</ol>
@@ -881,7 +881,7 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 					That is a genuinely different thing, and it is all the migration mechanism does.
 				</p>
 				<p>
-					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-7628 describes a <code>Move</code> activity addressed to the followers of both actors, with <code>alsoKnownAs</code> on the new actor and <code>movedTo</code> on the old<sup><a id="cite-fep7628-a" href="#ref-fep7628">26</a></sup>.
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-7628 describes a <code>Move</code> activity addressed to the followers of both actors, with <code>alsoKnownAs</code> on the new actor and <code>movedTo</code> on the old<sup><a id="cite-fep7628-a" href="#ref-fep7628">27</a></sup>.
 					Everything else is new: new actor <code>id</code>, new key pair, new inbox, new handle.
 				</p>
 				<p>
@@ -915,7 +915,7 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 					It is a design choice, and other designs exist.
 				</p>
 				<p>
-					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-ef61, <q>Portable Objects</q>, gives objects server-independent identifiers rooted in a <code>did:key</code> the <em>user</em> controls — <code>ap://did:key:z6Mkr…/actor</code> with the hosting server named only as a <code>@gateway</code> parameter<sup><a id="cite-fepef61-a" href="#ref-fepef61">27</a></sup>.
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-ef61, <q>Portable Objects</q>, gives objects server-independent identifiers rooted in a <code>did:key</code> the <em>user</em> controls — <code>ap://did:key:z6Mkr…/actor</code> with the hosting server named only as a <code>@gateway</code> parameter<sup><a id="cite-fepef61-a" href="#ref-fepef61">28</a></sup>.
 					Under that model the signature follows the user rather than the host.
 				</p>
 				<p>
@@ -934,14 +934,14 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 				<p><strong><code>publicKey</code> is the way to publish a key.</strong></p>
 				<p>
 					It is the <em>common</em> way, not the specified way.
-					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-521a defines a different representation — a <code>Multikey</code> in an <code>assertionMethod</code> — and it reached <code>FINAL</code> in June 2025<sup><a id="cite-fep521a-a" href="#ref-fep521a">28</a></sup>.
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-521a defines a different representation — a <code>Multikey</code> in an <code>assertionMethod</code> — and it reached <code>FINAL</code> in June 2025<sup><a id="cite-fep521a-a" href="#ref-fep521a">29</a></sup>.
 				</p>
 				<p>
 					So a correct implementation must read both <code>publicKey</code> and <code>Multikey</code>, and the one you emit determines who can verify you.
 				</p>
 				<p>
 					Worse: <code>publicKey</code> does not survive <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processing intact.
-					I round-tripped 10 real documents through expansion and compaction. Of the 7 carrying a <code>publicKey</code>, <mark>all 7 had it renamed</mark> when compacted against the ActivityStreams context alone<sup><a id="cite-m-roundtrip-b" href="#ref-m-roundtrip">16</a></sup>.
+					I round-tripped 10 real documents through expansion and compaction. Of the 7 carrying a <code>publicKey</code>, <mark>all 7 had it renamed</mark> when compacted against the ActivityStreams context alone<sup><a id="cite-m-roundtrip-b" href="#ref-m-roundtrip">17</a></sup>.
 				</p>
 			</li>
 		</ol>
@@ -954,7 +954,7 @@ Accept: application/ld+json;q=1.0, */*;q=0.1       →  301, the HTML page
 				<p><strong>WebFinger is part of ActivityPub.</strong></p>
 				<p>
 					<strong>ActivityPub</strong> does not mention it.
-					<strong>WebFinger</strong> is <abbr title="Request For Comments">RFC</abbr> 7033, an <abbr title="Internet Engineering Task Force">IETF</abbr> standard from 2013 that predates <strong>ActivityPub</strong> and was written for something else<sup><a id="cite-rfc7033-a" href="#ref-rfc7033">29</a></sup>.
+					<strong>WebFinger</strong> is <abbr title="Request For Comments">RFC</abbr> 7033, an <abbr title="Internet Engineering Task Force">IETF</abbr> standard from 2013 that predates <strong>ActivityPub</strong> and was written for something else<sup><a id="cite-rfc7033-a" href="#ref-rfc7033">30</a></sup>.
 				</p>
 				<p>
 					It is in the <strong>Fediverse</strong> because <strong>ActivityPub</strong> left a hole exactly where users need one.
@@ -983,49 +983,55 @@ acct:alice@example.com    ← the acct URI (RFC 7565)
 					It is <em>a</em> <abbr title="Uniform Resource Identifier">URI</abbr>. <abbr title="Request For Comments">RFC</abbr> 7033 does not require any particular scheme — <code>acct:</code> is the one the <strong>Fediverse</strong> uses, but <code>https:</code>, <code>mailto:</code> and others are all legal.
 				</p>
 				<p>
-					I tested this. I sent 6 Fediverse servers a <code>mailto:</code> resource, which is a valid <strong>WebFinger</strong> query that should produce a well-formed response or a clean refusal.
-					<mark>All 6 failed the check</mark><sup><a id="cite-m-webfinger-a" href="#ref-m-webfinger">30</a></sup>.
+					Of 15 servers I tested across 13 software packages, <mark>only 1 — PieFed — answers a <code>mailto:</code> query</mark><sup><a id="cite-m-webfinger-a" href="#ref-m-webfinger">31</a></sup>.
+					The rest return <code>400</code> or <code>404</code>, and <strong>WriteFreely</strong> returns <code>500</code>.
 				</p>
 			</li>
 			<li>
 				<p><strong>A <strong>WebFinger</strong> server that answers my queries correctly is conformant.</strong></p>
 				<p>
-					I ran a 9-check conformance suite against 6 Fediverse servers in December 2026<sup><a id="cite-m-webfinger-b" href="#ref-m-webfinger">30</a></sup>.
-					<mark>None passed all 9.</mark>
+					In December 2026 I ran the same 3 checks against 15 servers, covering 13 different software packages, with each package's name and version taken from its own NodeInfo<sup><a id="cite-m-webfinger-b" href="#ref-m-webfinger">31</a></sup>.
 				</p>
 				<figure>
 					<pre><code>
-any URI scheme (mailto:) ....... 0 of 6 pass
-CORS header (a MUST) ........... 3 of 6 pass
-correct content type ........... 4 of 6 pass
+                                              mailto:  Content-Type       CORS
+mastodon.social    mastodon/5.0.4                 404  jrd+json             no
+mstdn.social       mastodon/5.0.4                 404  jrd+json             no
+mastodon.online    mastodon/5.1.0-nightly         404  jrd+json             no
+lemmy.ml           lemmy/0.19.22                  400  jrd+json             no
+blog.kuba-orlik…   writefreely/0.13.1             500  jrd+json             no
+pixelfed.social    pixelfed                       400  application/json    yes
+framatube.org      peertube                       400  application/json    yes
+peertube.uno       peertube                       400  application/json    yes
+community.nodebb…  NodeBB/4.17.4                  400  application/json    yes
+misskey.io         misskey/2026.7.0               404  jrd+json            yes
+loops.video        loops/1.0.0-beta.15            404  jrd+json            yes
+fedia.io           mbin/1.11.2                    404  jrd+json            yes
+app.wafrn.net      wafrn/2027.01.01-DEV           404  jrd+json            yes
+libranet.de        friendica/2026.08-rc           404  jrd+json            yes
+piefed.social      piefed/1.9.10                  200  jrd+json            yes
 					</code></pre>
 					<figcaption>
-						Three of the nine checks, across six servers.
+						<abbr title="Request For Comments">RFC</abbr> 7033 wants <code>200</code> for the <code>mailto:</code> query, <code>application/jrd+json</code>, and the <abbr title="Cross-Origin Resource Sharing">CORS</abbr> header.
 					</figcaption>
 				</figure>
 				<p>
-					So <q>it works when my client asks</q> and <q>it is conformant</q> are different claims, and in this ecosystem the first is common and the second is rare.
-				</p>
-			</li>
-			<li>
-				<p><strong>A <strong>WebFinger</strong> response includes the <abbr title="Cross-Origin Resource Sharing">CORS</abbr> header.</strong></p>
-				<p>
-					<abbr title="Request For Comments">RFC</abbr> 7033 §5 makes it a <code>MUST</code>:
-					the server <q>MUST</q> include <code>Access-Control-Allow-Origin: *</code><sup><a id="cite-rfc7033-b" href="#ref-rfc7033">29</a></sup>.
+					<mark>1 of the 15 answers a <code>mailto:</code> query at all</mark> — PieFed.
+					<abbr title="Request For Comments">RFC</abbr> 7033 is explicit that the <code>resource</code> parameter is a <abbr title="Uniform Resource Identifier">URI</abbr> and does not restrict the scheme; 14 of 15 reject it anyway, and <strong>WriteFreely</strong> rejects it with a <code>500</code>, which is a server error rather than a refusal.
 				</p>
 				<p>
-					<mark>3 of the 6 servers I tested omit it.</mark>
-					Which means a browser-based client cannot look those users up at all — a whole class of application is excluded by a header nobody notices is missing, because server-side clients never see the problem.
-				</p>
-			</li>
-			<li>
-				<p><strong>WebFinger returns JSON, so any JSON content type will do.</strong></p>
-				<p>
-					<abbr title="Request For Comments">RFC</abbr> 7033 specifies <code>application/jrd+json</code>.
-					<mark>2 of the 6 serve <code>application/json</code></mark> instead.
+					<mark>4 of the 15 serve the wrong content type</mark>, all of them <code>application/json</code> rather than <code>application/jrd+json</code>.
 				</p>
 				<p>
-					Which is the usual shape of this: strict parsing is correct and will lose you interoperability.
+					And the <abbr title="Cross-Origin Resource Sharing">CORS</abbr> header — which <abbr title="Request For Comments">RFC</abbr> 7033 §5 makes a <code>MUST</code><sup><a id="cite-rfc7033-b" href="#ref-rfc7033">30</a></sup> — is the interesting one, because the failures are not spread evenly.
+					<mark>10 of the 15 send it. The 5 that do not are all 3 Mastodon servers, Lemmy, and WriteFreely.</mark>
+				</p>
+				<p>
+					I.e., the most widely deployed software in the network is the software failing the <code>MUST</code>.
+					A browser-based client cannot look up a <strong>Mastodon</strong> user at all — and because server-side clients never encounter the problem, it goes unnoticed.
+				</p>
+				<p>
+					No server in the sample passed all 3.
 				</p>
 			</li>
 			<li>
@@ -1035,7 +1041,7 @@ correct content type ........... 4 of 6 pass
 				</p>
 				<p>
 					Some servers still serve <code>host-meta</code>, some redirect it, and some serve a broken one.
-					<strong>Threads</strong> redirects <code>host-meta</code> to a <code>404</code><sup><a id="cite-m-threads-a" href="#ref-m-threads">31</a></sup>.
+					<strong>Threads</strong> redirects <code>host-meta</code> to a <code>404</code><sup><a id="cite-m-threads-a" href="#ref-m-threads">32</a></sup>.
 				</p>
 			</li>
 			<li>
@@ -1057,7 +1063,7 @@ correct content type ........... 4 of 6 pass
 				</p>
 				<p>
 					There is a proposal to make the reverse direction explicit rather than reconstructed.
-					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-2c59, by Evan Prodromou, adds a <code>webfinger</code> property to the actor itself<sup><a id="cite-fep2c59-a" href="#ref-fep2c59">32</a></sup>:
+					<abbr title="Fediverse Enhancement Proposal">FEP</abbr>-2c59, by Evan Prodromou, adds a <code>webfinger</code> property to the actor itself<sup><a id="cite-fep2c59-a" href="#ref-fep2c59">33</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -1106,10 +1112,10 @@ correct content type ........... 4 of 6 pass
 			<li>
 				<p><strong>There is one <code>rel="self"</code> link.</strong></p>
 				<p>
-					The <abbr title="World Wide Web Consortium">W3C</abbr> <abbr title="Social Web Incubator Community Group">SWICG</abbr>'s own <strong>WebFinger</strong> report says publishers <q>SHOULD include only one such link</q>, and warns that some do not<sup><a id="cite-swicgwf-a" href="#ref-swicgwf">33</a></sup>.
+					The <abbr title="World Wide Web Consortium">W3C</abbr> <abbr title="Social Web Incubator Community Group">SWICG</abbr>'s own <strong>WebFinger</strong> report says publishers <q>SHOULD include only one such link</q>, and warns that some do not<sup><a id="cite-swicgwf-a" href="#ref-swicgwf">34</a></sup>.
 				</p>
 				<p>
-					I found one while checking something else. <strong>Bridgy Fed</strong> returns 2 <code>self</code> links that differ only by <code>type</code><sup><a id="cite-m-bridgy-a" href="#ref-m-bridgy">34</a></sup>:
+					I found one while checking something else. <strong>Bridgy Fed</strong> returns 2 <code>self</code> links that differ only by <code>type</code><sup><a id="cite-m-bridgy-a" href="#ref-m-bridgy">35</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -1127,7 +1133,7 @@ correct content type ........... 4 of 6 pass
 			<li>
 				<p><strong>Every member of a <abbr title="JSON Resource Descriptor">JRD</abbr> is defined by <abbr title="Request For Comments">RFC</abbr> 7033.</strong></p>
 				<p>
-					The same <strong>Bridgy Fed</strong> response carries 3 link relations <abbr title="Request For Comments">RFC</abbr> 7033 does not define — <code>canonical_uri</code>, <code>inbox</code> and <code>sharedInbox</code> — and 3 <code>profile-page</code> links, 2 of which are test values (<code>asdf.com</code>, <code>example.com</code>)<sup><a id="cite-m-bridgy-b" href="#ref-m-bridgy">34</a></sup>.
+					The same <strong>Bridgy Fed</strong> response carries 3 link relations <abbr title="Request For Comments">RFC</abbr> 7033 does not define — <code>canonical_uri</code>, <code>inbox</code> and <code>sharedInbox</code> — and 3 <code>profile-page</code> links, 2 of which are test values (<code>asdf.com</code>, <code>example.com</code>)<sup><a id="cite-m-bridgy-b" href="#ref-m-bridgy">35</a></sup>.
 				</p>
 				<p>
 					<abbr title="Request For Comments">RFC</abbr> 7033 §4.4.4 says that where links share a <code>rel</code>, the first indicates the preferred one.
@@ -1149,7 +1155,7 @@ correct content type ........... 4 of 6 pass
 					<code>Cache-Control: private</code> says the result belongs to one asker; <code>public</code> says it may be shared.
 				</p>
 				<p>
-					So I measured what the <strong>Fediverse</strong> actually sends<sup><a id="cite-m-vary-a" href="#ref-m-vary">35</a></sup>.
+					So I measured what the <strong>Fediverse</strong> actually sends<sup><a id="cite-m-vary-a" href="#ref-m-vary">36</a></sup>.
 					On <strong>WebFinger</strong>:
 				</p>
 				<figure>
@@ -1166,7 +1172,7 @@ framatube.org     (none)                           (none)
 					</figcaption>
 				</figure>
 				<p>
-					4 of the 6 declare the answer <em>public</em> and cacheable for up to 3 days.
+					4 of those 6 declare the answer <em>public</em> and cacheable for up to 3 days.
 					1 declares it private.
 					And <code>framatube.org</code> sends neither header, which tells you nothing at all.
 				</p>
@@ -1190,14 +1196,14 @@ framatube.org     (none)                           (none)
 				<p><strong>A handle's domain is where the actor lives.</strong></p>
 				<p>
 					The domain in the handle is where you <em>ask</em>. The actor can be served from anywhere.
-					<strong>Bridgy Fed</strong> answers for <code>@snarfed.bsky.social@bsky.brid.gy</code> with an actor whose id is <code>https://bsky.brid.gy/ap/did:plc:3ljmtyyjqcjee2kpewgsifvb</code><sup><a id="cite-m-bridgy-c" href="#ref-m-bridgy">34</a></sup> — a different path shape, keyed by a <abbr title="Decentralized Identifier">DID</abbr> from another network entirely.
+					<strong>Bridgy Fed</strong> answers for <code>@snarfed.bsky.social@bsky.brid.gy</code> with an actor whose id is <code>https://bsky.brid.gy/ap/did:plc:3ljmtyyjqcjee2kpewgsifvb</code><sup><a id="cite-m-bridgy-c" href="#ref-m-bridgy">35</a></sup> — a different path shape, keyed by a <abbr title="Decentralized Identifier">DID</abbr> from another network entirely.
 				</p>
 			</li>
 			<li>
 				<p><strong>An <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> can have a port, a path, or a query.</strong></p>
 				<p>
 					<abbr title="Request For Comments">RFC</abbr> 7565 allows none of them.
-					An <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> is a userpart, an <code>@</code>, and a host. Nothing else<sup><a id="cite-rfc7565-a" href="#ref-rfc7565">36</a></sup>.
+					An <code>acct:</code> <abbr title="Uniform Resource Identifier">URI</abbr> is a userpart, an <code>@</code>, and a host. Nothing else<sup><a id="cite-rfc7565-a" href="#ref-rfc7565">37</a></sup>.
 				</p>
 				<p>
 					Which is a real constraint, not a formality.
@@ -1246,7 +1252,7 @@ obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
 				<p><strong>A <code>preferredUsername</code> is short.</strong></p>
 				<p>
 					No specification bounds it.
-					<strong>Mastodon</strong> rejects one over 2048 characters — a number that appears nowhere in any standard, which you will discover by having an actor rejected<sup><a id="cite-mastoap-b" href="#ref-mastoap">22</a></sup>.
+					<strong>Mastodon</strong> rejects one over 2048 characters — a number that appears nowhere in any standard, which you will discover by having an actor rejected<sup><a id="cite-mastoap-b" href="#ref-mastoap">23</a></sup>.
 				</p>
 			</li>
 			<li>
@@ -1314,11 +1320,11 @@ obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
 				<p><strong><code>as:inbox</code> is ActivityPub's <code>inbox</code>.</strong></p>
 				<p>
 					It is not.
-					In the normative context, <code>inbox</code> is an alias for <code>ldp:inbox</code> — from the Linked Data Platform vocabulary, <code>http://www.w3.org/ns/ldp#inbox</code><sup><a id="cite-ascontext-d" href="#ref-ascontext">10</a></sup>.
+					In the normative context, <code>inbox</code> is an alias for <code>ldp:inbox</code> — from the Linked Data Platform vocabulary, <code>http://www.w3.org/ns/ldp#inbox</code><sup><a id="cite-ascontext-d" href="#ref-ascontext">11</a></sup>.
 				</p>
 				<p>
 					<code>as:inbox</code> is a <em>different property</em>, in the ActivityStreams namespace.
-					I confirmed this by expansion: the two produce different predicates<sup><a id="cite-m-jsonld-i" href="#ref-m-jsonld">14</a></sup>.
+					I confirmed this by expansion: the two produce different predicates<sup><a id="cite-m-jsonld-i" href="#ref-m-jsonld">15</a></sup>.
 				</p>
 				<p>
 					Write <code>as:inbox</code> and a correct processor will not find your inbox.
@@ -1386,7 +1392,7 @@ obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
 					A <code>Follow</code> that was accepted but whose <code>Accept</code> never arrived leaves one server thinking the follow succeeded and the other thinking it did not.
 				</p>
 				<p>
-					This drift is common enough to have a <abbr title="Fediverse Enhancement Proposal">FEP</abbr> for repairing it<sup><a id="cite-fep8fcf-a" href="#ref-fep8fcf">37</a></sup> — which tells you how often it happens.
+					This drift is common enough to have a <abbr title="Fediverse Enhancement Proposal">FEP</abbr> for repairing it<sup><a id="cite-fep8fcf-a" href="#ref-fep8fcf">38</a></sup> — which tells you how often it happens.
 				</p>
 			</li>
 			<li>
@@ -1456,14 +1462,14 @@ obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
 				</p>
 				<p>
 					The standard consequence is the <em>zombie post</em>: a server receives the <code>Delete</code> before the <code>Create</code>, ignores a deletion for an object it has never seen, and then creates the object.
-					The post appears, and stays<sup><a id="cite-fedifyhard-b" href="#ref-fedifyhard">11</a></sup>.
+					The post appears, and stays<sup><a id="cite-fedifyhard-b" href="#ref-fedifyhard">12</a></sup>.
 					<em>Via Fedify's testing.</em>
 				</p>
 			</li>
 			<li>
 				<p><strong>A failed delivery should be retried until it succeeds.</strong></p>
 				<p>
-					The 2018 Recommendation said delivery MUST be retried. <strong>ActivityPub</strong> 1.1 relaxes that <code>MUST</code> to a <code>SHOULD</code>, and classes the change as conformance-affecting<sup><a id="cite-ap11log-d" href="#ref-ap11log">8</a></sup>.
+					The 2018 Recommendation said delivery MUST be retried. <strong>ActivityPub</strong> 1.1 relaxes that <code>MUST</code> to a <code>SHOULD</code>, and classes the change as conformance-affecting<sup><a id="cite-ap11log-d" href="#ref-ap11log">9</a></sup>.
 				</p>
 				<p>
 					No specification says for how long, how often, or with what backoff.
@@ -1521,7 +1527,7 @@ obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
 				</p>
 				<p>
 					And the negotiation is fragile.
-					I sent <strong>Mastodon</strong> a perfectly ordinary <code>Accept: application/ld+json;q=1.0, */*;q=0.1</code> — a header expressing a preference, which is what <code>q</code> values are for — and got a <code>301</code> redirect to the <abbr title="HyperText Markup Language">HTML</abbr> page instead of the actor<sup><a id="cite-m-qvalue-b" href="#ref-m-qvalue">17</a></sup>.
+					I sent <strong>Mastodon</strong> a perfectly ordinary <code>Accept: application/ld+json;q=1.0, */*;q=0.1</code> — a header expressing a preference, which is what <code>q</code> values are for — and got a <code>301</code> redirect to the <abbr title="HyperText Markup Language">HTML</abbr> page instead of the actor<sup><a id="cite-m-qvalue-b" href="#ref-m-qvalue">18</a></sup>.
 					The same request without <code>q</code> values returns the actor.
 				</p>
 			</li>
@@ -1619,7 +1625,7 @@ obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
 				<p><strong>A deleted post stops being listed.</strong></p>
 				<p>
 					Not necessarily, and I measured a case of it.
-					Fetching the 13 posts in one public thread's <code>OrderedCollection</code>, one returned <code>404</code> — the post had been deleted while the collection that listed it had not been updated<sup><a id="cite-m-thread-b" href="#ref-m-thread">25</a></sup>.
+					Fetching the 13 posts in one public thread's <code>OrderedCollection</code>, one returned <code>404</code> — the post had been deleted while the collection that listed it had not been updated<sup><a id="cite-m-thread-b" href="#ref-m-thread">26</a></sup>.
 				</p>
 				<p>
 					So a collection is a claim about membership, not a guarantee that its members are fetchable.
@@ -1651,13 +1657,13 @@ obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
 				<p>
 					The <em>Fediverse</em> requires them — which is a different statement, and the gap between those two statements is where most of this section lives.
 					On <strong>SocialHub</strong>, silverpill put the practical position:
-					<q>only HTTP signatures and Webfinger qualify</q> as features with overwhelming implementer support<sup><a id="cite-sh4534-f" href="#ref-sh4534">5</a></sup>.
+					<q>only HTTP signatures and Webfinger qualify</q> as features with overwhelming implementer support<sup><a id="cite-sh4534-f" href="#ref-sh4534">6</a></sup>.
 				</p>
 			</li>
 			<li>
 				<p><strong>The Fediverse signs with RFC 9421, the blessed HTTP Message Signatures standard.</strong></p>
 				<p>
-					Most of it uses <code>draft-cavage-http-signatures-12</code> — an IETF Internet-Draft that <em>expired</em><sup><a id="cite-cavage-a" href="#ref-cavage">38</a></sup>.
+					Most of it uses <code>draft-cavage-http-signatures-12</code> — an IETF Internet-Draft that <em>expired</em><sup><a id="cite-cavage-a" href="#ref-cavage">39</a></sup>.
 				</p>
 				<p>
 					<abbr title="Request For Comments">RFC</abbr> 9421 is the standard that draft eventually became, published in February 2024. Adoption is partial and slow.
@@ -1667,7 +1673,7 @@ obj:joeblow@misskey.example/notes/9i40cpqvjff4xa0z
 				<p><strong>The Fediverse has migrated to RFC 9421 by now.</strong></p>
 				<p>
 					It has not.
-					I went through the SWICG's own adoption tracker, which lists 71 implementations<sup><a id="cite-swicg9421-a" href="#ref-swicg9421">39</a></sup>:
+					I went through the SWICG's own adoption tracker, which lists 71 implementations<sup><a id="cite-swicg9421-a" href="#ref-swicg9421">40</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -1799,7 +1805,7 @@ Content-Digest: sha-256=:0m6Ov9HC4/h4Tut5eAkbdhVMrHnyd27/Fk78ye/yXOk=:
 				<p><strong>I can verify the signature, then hand the document to my JSON-LD processor.</strong></p>
 				<p>
 					You can, and that is where a class of bugs lives.
-					The signature covers bytes. <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processing produces a <em>different document</em> — I measured round-trips on 10 real captured documents and <mark>0 of the 10 survived unchanged</mark><sup><a id="cite-m-roundtrip-c" href="#ref-m-roundtrip">16</a></sup>.
+					The signature covers bytes. <abbr title="JavaScript Object Notation for Linked Data">JSON-LD</abbr> processing produces a <em>different document</em> — I measured round-trips on 10 real captured documents and <mark>0 of the 10 survived unchanged</mark><sup><a id="cite-m-roundtrip-c" href="#ref-m-roundtrip">17</a></sup>.
 				</p>
 				<p>
 					So the thing you verified and the thing you acted on are not the same thing.
@@ -1838,7 +1844,7 @@ Content-Digest: sha-256=:0m6Ov9HC4/h4Tut5eAkbdhVMrHnyd27/Fk78ye/yXOk=:
 				</p>
 				<p>
 					Checking that the object's origin matches the signer's origin is the single most important validation in a federating server, and it is nowhere in the Recommendation.
-					It is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-fe34<sup><a id="cite-fepfe34-a" href="#ref-fepfe34">40</a></sup> — a DRAFT.
+					It is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-fe34<sup><a id="cite-fepfe34-a" href="#ref-fepfe34">41</a></sup> — a DRAFT.
 				</p>
 			</li>
 			<li>
@@ -1856,7 +1862,7 @@ Content-Digest: sha-256=:0m6Ov9HC4/h4Tut5eAkbdhVMrHnyd27/Fk78ye/yXOk=:
 				<p><strong>So I will just fetch every <code>id</code> I am given.</strong></p>
 				<p>
 					Now you have built a request forger.
-					A hostile <code>id</code> can point at <code>http://169.254.169.254/</code>, at <code>localhost</code>, or at anything else inside your network, and your server will dutifully fetch it<sup><a id="cite-fedifyhard-c" href="#ref-fedifyhard">11</a></sup>. <em>Via Fedify.</em>
+					A hostile <code>id</code> can point at <code>http://169.254.169.254/</code>, at <code>localhost</code>, or at anything else inside your network, and your server will dutifully fetch it<sup><a id="cite-fedifyhard-c" href="#ref-fedifyhard">12</a></sup>. <em>Via Fedify.</em>
 				</p>
 				<p>
 					<strong>ActivityPub</strong> anticipates this — Appendix B.3 is <q>Accessing localhost URIs</q> and B.4 is <q>URI Schemes</q><sup><a id="cite-ap-r" href="#ref-ap">1</a></sup> — but Appendix B is non-normative, so the protections are advice.
@@ -1922,7 +1928,7 @@ Signature: keyId="https://example.com/users/alice#main-key",
 				<p>
 					You cannot.
 					jenniferplusplus, on <strong>SocialHub</strong>:
-					<q>You cannot forward the entire signed http message. It won't validate.</q><sup><a id="cite-sh4534-g" href="#ref-sh4534">5</a></sup>
+					<q>You cannot forward the entire signed http message. It won't validate.</q><sup><a id="cite-sh4534-g" href="#ref-sh4534">6</a></sup>
 				</p>
 				<p>
 					The signature covers the target — method, path, host — so it is valid only for the hop it was made for.
@@ -1951,7 +1957,7 @@ Signature: keyId="https://example.com/users/alice#main-key",
 					It survives because it solves the forwarding problem that <strong>HTTP Signatures</strong> cannot — and nothing blessed has replaced it.
 				</p>
 				<p>
-					The intended replacement is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-8b32, Object Integrity Proofs<sup><a id="cite-fep8b32-a" href="#ref-fep8b32">41</a></sup>.
+					The intended replacement is <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-8b32, Object Integrity Proofs<sup><a id="cite-fep8b32-a" href="#ref-fep8b32">42</a></sup>.
 					It is a <code>DRAFT</code>.
 				</p>
 			</li>
@@ -1980,7 +1986,7 @@ Signature: keyId="https://example.com/users/alice#main-key",
 					So it lists <code>Signature</code>.
 				</p>
 				<p>
-					Measured on 2 servers running the same software, 30 December 2026<sup><a id="cite-m-vary-b" href="#ref-m-vary">35</a></sup>:
+					Measured on 2 servers running the same software, 30 December 2026<sup><a id="cite-m-vary-b" href="#ref-m-vary">36</a></sup>:
 				</p>
 				<figure>
 					<pre><code>
@@ -2003,7 +2009,7 @@ mstdn.social     200  Vary: Accept, …, Cookie, Origin              public,  ma
 				</p>
 				<p>
 					Treat it as a hint and not a contract.
-					Nothing obliges a server to send <code>Vary</code> at all — of the 6 servers I tested on another endpoint, 1 sends no caching headers whatsoever.
+					Nothing obliges a server to send <code>Vary</code> at all — of the 6 servers whose caching headers I recorded, 1 sends none at all.
 				</p>
 			</li>
 			<li>
@@ -2015,7 +2021,7 @@ mstdn.social     200  Vary: Accept, …, Cookie, Origin              public,  ma
 					It does not establish that the asking server will respect anything once it has the data, and it appears in no specification. The term is not defined anywhere normative.
 				</p>
 				<p>
-					Measured in December 2026: <mark>24 of the 52 Mastodon servers in the top 100 by account count — 46% — return <code>401</code></mark> to an unauthenticated actor fetch<sup><a id="cite-m-authfetch-b" href="#ref-m-authfetch">23</a></sup>.
+					Measured in December 2026: <mark>24 of the 52 Mastodon servers in the top 100 by account count — 46% — return <code>401</code></mark> to an unauthenticated actor fetch<sup><a id="cite-m-authfetch-b" href="#ref-m-authfetch">24</a></sup>.
 				</p>
 			</li>
 			<li>
@@ -2026,13 +2032,13 @@ mstdn.social     200  Vary: Accept, …, Cookie, Origin              public,  ma
 					And it is not universal in practice either, so you cannot fall back on convention.
 				</p>
 				<p>
-					There is not, and <strong>Fedify</strong> says so directly: the instance actor is <q>the community's workaround</q> for signing requests that are not on behalf of any user, and <q>You won't find that in the spec.</q><sup><a id="cite-fedifyhard-d" href="#ref-fedifyhard">11</a></sup>
+					There is not, and <strong>Fedify</strong> says so directly: the instance actor is <q>the community's workaround</q> for signing requests that are not on behalf of any user, and <q>You won't find that in the spec.</q><sup><a id="cite-fedifyhard-d" href="#ref-fedifyhard">12</a></sup>
 				</p>
 				<p>
 					<strong>Mastodon</strong> puts it at <code>/actor</code>. Others put it elsewhere.
 				</p>
 				<p>
-					There is a specified way, and it is better than guessing: <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-d556, by Steve Bate, discovers a server-level actor by asking <strong>WebFinger</strong> about the server itself<sup><a id="cite-fepd556-a" href="#ref-fepd556">42</a></sup>.
+					There is a specified way, and it is better than guessing: <abbr title="Fediverse Enhancement Proposal">FEP</abbr>-d556, by Steve Bate, discovers a server-level actor by asking <strong>WebFinger</strong> about the server itself<sup><a id="cite-fepd556-a" href="#ref-fepd556">43</a></sup>.
 				</p>
 				<figure>
 					<pre><code>
@@ -2158,9 +2164,141 @@ GET /.well-known/webfinger?resource=https://server.example/&amp;rel=self
 			<li id="ref-mastofed">Mastodon. <cite><a target="_blank" href="https://github.com/mastodon/mastodon/blob/main/FEDERATION.md">FEDERATION.md</a></cite>.
 				<a href="#cite-mastofed-a">&#8617;</a> <a href="#cite-mastofed-b">&#8617;</a> <a href="#cite-mastofed-c">&#8617;</a>
 			</li>
-			<li id="ref-m-top100"><em>Measured.</em> 29 December 2026.
-				The 100 largest Fediverse servers by account count, from FediDB, with software taken from each server's NodeInfo.
-				<strong>17 distinct packages:</strong> Mastodon 52, NodeBB 12, Misskey 10, Pixelfed 6, WriteFreely 4, Lemmy 3, activitypub.bot 2, PeerTube 2, and one each of Micro.blog, Alvanista, Bridgy Fed, Elektrine, Loops, Fedibird, Mobilizon, NeoDB and Pleroma.
+			<li id="ref-m-packages"><em>Measured.</em> 29&ndash;30 December 2026.
+				The 17 distinct software packages among the 100 largest Fediverse servers by account count, with the number of servers running each:
+				<strong>Mastodon</strong> 52,
+				<strong>NodeBB</strong> 12,
+				<strong>Misskey</strong> 10,
+				<strong>Pixelfed</strong> 6,
+				<strong>WriteFreely</strong> 4,
+				<strong>Lemmy</strong> 3,
+				<strong>activitypub.bot</strong> 2,
+				<strong>PeerTube</strong> 2,
+				and one each of
+				<strong>Micro.blog</strong>,
+				<strong>Alvanista</strong>,
+				<strong>Bridgy&nbsp;Fed</strong>,
+				<strong>Elektrine</strong>,
+				<strong>Loops</strong>,
+				<strong>Fedibird</strong>,
+				<strong>Mobilizon</strong>,
+				<strong>NeoDB</strong> and
+				<strong>Pleroma</strong>.
+				That classification is FediDB's. Asking each server directly (see the table below) confirms 16 of the 17 by name; the seventeenth, Bridgy&nbsp;Fed, is among the 3 servers that returned no readable NodeInfo.
+				Note also that the self-reported names differ from FediDB's in 5 cases &mdash; for instance <code>activitypub.bot</code> calls itself <code>activitypub-dot-bot</code>, and both Pixelfed servers in the sample returned a NodeInfo document without a usable <code>software.name</code>.
+				<a href="#cite-m-packages-a">&#8617;</a>
+			</li>
+			<li id="ref-m-top100"><em>Measured.</em> 29&ndash;30 December 2026.
+				The 100 largest Fediverse servers by account count, as listed by FediDB.
+				Each was then asked directly, on 30 December 2026, what it was running &mdash; by fetching <code>/.well-known/nodeinfo</code> and following the highest-versioned link it advertised, falling back to <code>/nodeinfo/2.1</code> and <code>/nodeinfo/2.0</code>.
+				The <q>the server itself says</q> column is that server's own claim, verbatim, including its version string.
+				3 servers returned no readable NodeInfo and are marked as such.
+				The list is ordered by account count, largest first.
+				<table>
+					<thead><tr><th>#</th><th>server</th><th>FediDB says</th><th>the server itself says</th></tr></thead>
+					<tbody>
+						<tr><td>1</td><td><code>mastodon.social</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>2</td><td><code>misskey.io</code></td><td>Misskey</td><td>misskey <code>2026.7.0-io.4a-0cc67fbe1c</code></td></tr>
+						<tr><td>3</td><td><code>tags.pub</code></td><td>Activitypub.Bot</td><td>activitypub-dot-bot <code>0.62.0</code></td></tr>
+						<tr><td>4</td><td><code>pixelfed.social</code></td><td>Pixelfed</td><td><em>unreadable</em></td></tr>
+						<tr><td>5</td><td><code>mstdn.jp</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>6</td><td><code>forum.myrouteapp.com</code></td><td>NodeBB</td><td>NodeBB <code>4.17.1</code></td></tr>
+						<tr><td>7</td><td><code>micro.blog</code></td><td>Microdotblog</td><td>microdotblog <code>2.1</code></td></tr>
+						<tr><td>8</td><td><code>mastodon.cloud</code></td><td>Mastodon</td><td>mastodon <code>5.0.3</code></td></tr>
+						<tr><td>9</td><td><code>mstdn.social</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>10</td><td><code>galgame.dev</code></td><td>NodeBB</td><td>NodeBB <code>4.17.0</code></td></tr>
+						<tr><td>11</td><td><code>lemmy.world</code></td><td>Lemmy</td><td>lemmy <code>0.19.22-8-g1bb0e7e6c</code></td></tr>
+						<tr><td>12</td><td><code>mastodon.world</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>13</td><td><code>activitypub.bot</code></td><td>Activitypub.Bot</td><td>activitypub-dot-bot <code>0.62.0</code></td></tr>
+						<tr><td>14</td><td><code>mastodon.online</code></td><td>Mastodon</td><td>mastodon <code>5.1.0-nightly.2026-12-18</code></td></tr>
+						<tr><td>15</td><td><code>mas.to</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>16</td><td><code>alvanista.com</code></td><td>Alvanista</td><td>alvanista <code>2.0.0 - CODENAME ATARI</code></td></tr>
+						<tr><td>17</td><td><code>fed.brid.gy</code></td><td>Bridgy-fed</td><td><em>(unreadable)</em></td></tr>
+						<tr><td>18</td><td><code>gram.social</code></td><td>Pixelfed</td><td><em>unreadable</em></td></tr>
+						<tr><td>19</td><td><code>pixelfed.de</code></td><td>Pixelfed</td><td>pixelfed <code>0.15.1</code></td></tr>
+						<tr><td>20</td><td><code>pixelfed.uno</code></td><td>Pixelfed</td><td>pixelfed <code>0.15.2</code></td></tr>
+						<tr><td>21</td><td><code>social.vivaldi.net</code></td><td>Mastodon</td><td>mastodon <code>5.0.4+vivaldimod</code></td></tr>
+						<tr><td>22</td><td><code>pxlmo.com</code></td><td>Pixelfed</td><td>pixelfed <code>0.15.2</code></td></tr>
+						<tr><td>23</td><td><code>techhub.social</code></td><td>Mastodon</td><td>mastodon <code>5.0.4+Shlee&#x27;s Jailbreak-92c1965</code></td></tr>
+						<tr><td>24</td><td><code>infosec.exchange</code></td><td>Mastodon</td><td>mastodon <code>5.0.4+glitch</code></td></tr>
+						<tr><td>25</td><td><code>mastodon.uno</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>26</td><td><code>ninjaclub.ninjabet.it</code></td><td>NodeBB</td><td>NodeBB <code>4.12.0</code></td></tr>
+						<tr><td>27</td><td><code>mast.lat</code></td><td>Mastodon</td><td>mastodon <code>5.1.0-alpha.4+glitch_20261219</code></td></tr>
+						<tr><td>28</td><td><code>forum.magicmirror.builders</code></td><td>NodeBB</td><td>NodeBB <code>4.17.4</code></td></tr>
+						<tr><td>29</td><td><code>tkz.one</code></td><td>Mastodon</td><td>mastodon <code>5.1.0-alpha.4+glitch_20261219</code></td></tr>
+						<tr><td>30</td><td><code>masto.ai</code></td><td>Mastodon</td><td>mastodon <code>4.7.6</code></td></tr>
+						<tr><td>31</td><td><code>c.im</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>32</td><td><code>fedi.elektrine.com</code></td><td>Elektrine</td><td>elektrine <code>0.1.0</code></td></tr>
+						<tr><td>33</td><td><code>fosstodon.org</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>34</td><td><code>hachyderm.io</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>35</td><td><code>mstdn.party</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>36</td><td><code>mastodon.top</code></td><td>Mastodon</td><td>mastodon <code>4.4.33</code></td></tr>
+						<tr><td>37</td><td><code>troet.cafe</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>38</td><td><code>loops.video</code></td><td>Loops</td><td>loops <code>1.0.0-beta.15</code></td></tr>
+						<tr><td>39</td><td><code>m.cmx.im</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>40</td><td><code>beautifulmind.club</code></td><td>NodeBB</td><td>NodeBB <code>4.4.1</code></td></tr>
+						<tr><td>41</td><td><code>piaille.fr</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>42</td><td><code>mastodon.nl</code></td><td>Mastodon</td><td>mastodon <code>4.7.10+procolix.mnl</code></td></tr>
+						<tr><td>43</td><td><code>mastodon.art</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>44</td><td><code>forum.suunto.com</code></td><td>NodeBB</td><td>NodeBB <code>4.17.1</code></td></tr>
+						<tr><td>45</td><td><code>genoplot.com</code></td><td>NodeBB</td><td>NodeBB <code>4.17.0</code></td></tr>
+						<tr><td>46</td><td><code>kolektiva.social</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>47</td><td><code>planet.moe</code></td><td>Mastodon</td><td>mastodon <code>4.6.16</code></td></tr>
+						<tr><td>48</td><td><code>ohai.social</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>49</td><td><code>community.eggflow.com</code></td><td>NodeBB</td><td>NodeBB <code>4.16.0</code></td></tr>
+						<tr><td>50</td><td><code>fedibird.com</code></td><td>Fedibird</td><td>fedibird <code>0.1</code></td></tr>
+						<tr><td>51</td><td><code>mamot.fr</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>52</td><td><code>meetup.furryfederation.com</code></td><td>Mobilizon</td><td>Mobilizon <code>2.0.2</code></td></tr>
+						<tr><td>53</td><td><code>sfba.social</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>54</td><td><code>misskey.design</code></td><td>Misskey</td><td>misskey <code>2026.12.0.md-2.3</code></td></tr>
+						<tr><td>55</td><td><code>nijimiss.moe</code></td><td>Misskey</td><td>misskey <code>2026.7.0-nijimiss.1-3c4e5da419</code></td></tr>
+						<tr><td>56</td><td><code>mindly.social</code></td><td>Mastodon</td><td>mastodon <code>4.7.7</code></td></tr>
+						<tr><td>57</td><td><code>mstdn.ca</code></td><td>Mastodon</td><td>mastodon <code>5.1.0-alpha.4+glitch</code></td></tr>
+						<tr><td>58</td><td><code>mastodon.gamedev.place</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>59</td><td><code>sh.itjust.works</code></td><td>Lemmy</td><td>lemmy <code>0.19.21</code></td></tr>
+						<tr><td>60</td><td><code>me.dm</code></td><td>Mastodon</td><td>mastodon <code>4.5.25</code></td></tr>
+						<tr><td>61</td><td><code>alive.bar</code></td><td>Mastodon</td><td>mastodon <code>4.7.4</code></td></tr>
+						<tr><td>62</td><td><code>forum.iobroker.net</code></td><td>NodeBB</td><td>NodeBB <code>4.16.7</code></td></tr>
+						<tr><td>63</td><td><code>masto.es</code></td><td>Mastodon</td><td>mastodon <code>5.0.3</code></td></tr>
+						<tr><td>64</td><td><code>masto.nu</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>65</td><td><code>mastodon.scot</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>66</td><td><code>mastodon.au</code></td><td>Mastodon</td><td>mastodon <code>4.7.7</code></td></tr>
+						<tr><td>67</td><td><code>forum.promebelclub.ru</code></td><td>NodeBB</td><td>NodeBB <code>4.17.0</code></td></tr>
+						<tr><td>68</td><td><code>mastodon.xyz</code></td><td>Mastodon</td><td>mastodon <code>4.5.25</code></td></tr>
+						<tr><td>69</td><td><code>ioc.exchange</code></td><td>Mastodon</td><td>mastodon <code>5.0.4+glitch</code></td></tr>
+						<tr><td>70</td><td><code>mathstodon.xyz</code></td><td>Mastodon</td><td>mastodon <code>4.7.10</code></td></tr>
+						<tr><td>71</td><td><code>ravenation.club</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>72</td><td><code>mstdn.business</code></td><td>Mastodon</td><td>mastodon <code>5.0.0</code></td></tr>
+						<tr><td>73</td><td><code>aus.social</code></td><td>Mastodon</td><td>mastodon <code>5.0.4+Shlee&#x27;s Jailbreak-92c1965</code></td></tr>
+						<tr><td>74</td><td><code>xissmie.xfolio.jp</code></td><td>Misskey</td><td>misskey <code>2026.11.1</code></td></tr>
+						<tr><td>75</td><td><code>det.social</code></td><td>Mastodon</td><td><em>(no nodeinfo)</em></td></tr>
+						<tr><td>76</td><td><code>blog.liberta.vip</code></td><td>Writefreely</td><td>writefreely <code>0.16.0</code></td></tr>
+						<tr><td>77</td><td><code>neodb.social</code></td><td>NeoDB</td><td>neodb <code>0.22.1-ae3b7db-20261224190404</code></td></tr>
+						<tr><td>78</td><td><code>pixelfed.ru</code></td><td>Pixelfed</td><td>pixelfed <code>0.15.2</code></td></tr>
+						<tr><td>79</td><td><code>wxw.moe</code></td><td>Mastodon</td><td>mastodon <code>4.7.10~wxw</code></td></tr>
+						<tr><td>80</td><td><code>thu.closed.social</code></td><td>Mastodon</td><td>mastodon <code>5.1.0-alpha.4+glitch.closedsocial</code></td></tr>
+						<tr><td>81</td><td><code>labo.wovs.tk</code></td><td>Misskey</td><td>misskey <code>12.119.2-fix.7.16</code></td></tr>
+						<tr><td>82</td><td><code>spinster.xyz</code></td><td>Pleroma</td><td>pleroma <code>2.6.50-985-g9f046632.main+soapbox</code></td></tr>
+						<tr><td>83</td><td><code>defcon.social</code></td><td>Mastodon</td><td>mastodon <code>4.7.10</code></td></tr>
+						<tr><td>84</td><td><code>misskey-square.net</code></td><td>Misskey</td><td>misskey <code>2026.11.1-square.0</code></td></tr>
+						<tr><td>85</td><td><code>forum.fedilab.app</code></td><td>NodeBB</td><td>NodeBB <code>4.11.2</code></td></tr>
+						<tr><td>86</td><td><code>takusuki.com</code></td><td>Misskey</td><td>misskey <code>2026.11.1</code></td></tr>
+						<tr><td>87</td><td><code>peertube900.pocketnet.app</code></td><td>PeerTube</td><td>peertube <code>4.2.2</code></td></tr>
+						<tr><td>88</td><td><code>mastodon.bida.im</code></td><td>Mastodon</td><td>mastodon <code>4.5.26</code></td></tr>
+						<tr><td>89</td><td><code>wf.unixcat.net</code></td><td>Writefreely</td><td>writefreely <code>0.16.0</code></td></tr>
+						<tr><td>90</td><td><code>beta.kaspersky.com</code></td><td>NodeBB</td><td>NodeBB <code>4.15.1</code></td></tr>
+						<tr><td>91</td><td><code>blog.kuba-orlik.name</code></td><td>Writefreely</td><td>writefreely <code>0.13.1</code></td></tr>
+						<tr><td>92</td><td><code>mastodon.ie</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>93</td><td><code>mastodon.com.tr</code></td><td>Mastodon</td><td>mastodon <code>4.5.8</code></td></tr>
+						<tr><td>94</td><td><code>lemmy.dbzer0.com</code></td><td>Lemmy</td><td>lemmy <code>0.19.22</code></td></tr>
+						<tr><td>95</td><td><code>peertube.uno</code></td><td>PeerTube</td><td><em>(unreadable)</em></td></tr>
+						<tr><td>96</td><td><code>blog.librescrum.org</code></td><td>Writefreely</td><td>writefreely <code>0.17.3</code></td></tr>
+						<tr><td>97</td><td><code>sushi.ski</code></td><td>Misskey</td><td>misskey <code>2026.11.0+sushi.1.1.2</code></td></tr>
+						<tr><td>98</td><td><code>newsie.social</code></td><td>Mastodon</td><td>mastodon <code>5.0.4</code></td></tr>
+						<tr><td>99</td><td><code>oekakiskey.com</code></td><td>Misskey</td><td>misskey <code>2026.11.1</code></td></tr>
+						<tr><td>100</td><td><code>misskey.day</code></td><td>Misskey</td><td>misskey <code>2026.11.1-fujisan1</code></td></tr>
+					</tbody>
+				</table>
 				<a href="#cite-m-top100-a">&#8617;</a>
 			</li>
 			<li id="ref-fep67ff">a. <cite><a target="_blank" href="https://codeberg.org/fediverse/fep/src/branch/main/fep/67ff/fep-67ff.md">FEP-67ff: FEDERATION.md</a></cite>. Fediverse Enhancement Proposal.
@@ -2260,16 +2398,12 @@ GET /.well-known/webfinger?resource=https://server.example/&amp;rel=self
 				<a href="#cite-rfc7033-a">&#8617;</a> <a href="#cite-rfc7033-b">&#8617;</a>
 			</li>
 			<li id="ref-m-webfinger"><em>Measured.</em> 30 December 2026.
-				9 checks per server, by <code>curl</code>, with <code>User-Agent: falsehoods-research/1.0</code>: baseline query; parameter ordering; missing <code>resource</code>; malformed <code>resource</code>; nonexistent account; <code>Content-Type</code>; a <code>mailto:</code> resource; an unknown <code>rel</code>; and the <abbr title="Cross-Origin Resource Sharing">CORS</abbr> header.
-				Servers, with software and version from their own NodeInfo:
-				<code>mastodon.social</code> (mastodon/5.0.4),
-				<code>mstdn.social</code> (mastodon/5.0.4),
-				<code>misskey.io</code> (misskey/2026.7.0-io.4a-0cc67fbe1c),
-				<code>lemmy.ml</code> (lemmy/0.19.22),
-				<code>pixelfed.social</code> and <code>framatube.org</code> (NodeInfo unreadable at time of test; PeerTube in the latter case).
-				<strong>Results:</strong> <code>mailto:</code> accepted by 0 of 6 (all returned 400 or 404);
-				<abbr title="Cross-Origin Resource Sharing">CORS</abbr> header present on 3 of 6 (misskey.io, pixelfed.social, framatube.org — absent on both Mastodon servers and on lemmy.ml);
-				<code>application/jrd+json</code> served by 4 of 6, with pixelfed.social and framatube.org serving <code>application/json</code>.
+				WebFinger checks by <code>curl</code> with <code>User-Agent: falsehoods-research/1.0</code>, against 15 servers covering 13 software packages, each package name and version read from that server's own NodeInfo.
+				For each server a <code>200</code>-answering local account was discovered first, falling back to the server's instance actor.
+				Checks shown: a <code>mailto:</code> <code>resource</code> (RFC 7033 permits any URI scheme); the response <code>Content-Type</code>; and the presence of <code>Access-Control-Allow-Origin</code>.
+				Servers: <code>mastodon.social</code>, <code>mstdn.social</code> (mastodon/5.0.4), <code>mastodon.online</code> (mastodon/5.1.0-nightly.2026-12-18), <code>lemmy.ml</code> (lemmy/0.19.22), <code>blog.kuba-orlik.name</code> (writefreely/0.13.1), <code>pixelfed.social</code> (pixelfed), <code>framatube.org</code> and <code>peertube.uno</code> (peertube), <code>community.nodebb.org</code> (NodeBB/4.17.4), <code>misskey.io</code> (misskey/2026.7.0-io.4a), <code>loops.video</code> (loops/1.0.0-beta.15), <code>fedia.io</code> (mbin/1.11.2), <code>app.wafrn.net</code> (wafrn/2027.01.01-DEV), <code>libranet.de</code> (friendica/2026.08-rc-1609), <code>piefed.social</code> (piefed/1.9.10).
+				Reached but not testable, because no WebFinger-answering account could be discovered without credentials: <code>spinster.xyz</code> (pleroma/2.6.50), <code>hub.netzgemeinde.eu</code> (hubzilla/12.0), <code>fe.disroot.org</code> (akkoma/3.20.1), <code>friendica.world</code> (friendica/2026.05-1595), <code>neodb.social</code> (neodb/0.22.1).
+				<code>firefish.social</code> served HTML and no NodeInfo, so no live Firefish instance was tested.
 				<a href="#cite-m-webfinger-a">&#8617;</a> <a href="#cite-m-webfinger-b">&#8617;</a>
 			</li>
 			<li id="ref-m-threads"><em>Measured.</em> 29 December 2026.
